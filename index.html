@@ -177,6 +177,22 @@ body.agr-print #agr-print .pdoc{box-shadow:none;width:auto;min-height:0;padding:
 }
 body.agr-print{margin:0}
 
+.tiers{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+@media(max-width:600px){.tiers{grid-template-columns:1fr 1fr}}
+.tier{border:1px solid var(--border);background:#fff;border-radius:12px;padding:9px 10px;text-align:left;cursor:pointer;font-family:inherit}
+.tier:hover{border-color:var(--navy)}
+.tier .tn{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.18em;color:var(--maroon)}
+.tier .tc{font-family:'Archivo Black','Archivo',sans-serif;color:var(--navy);font-size:16px;line-height:1.2}
+.tier .tv{font-size:11.5px;color:var(--muted)}
+.tier.on{background:var(--navy);border-color:var(--navy)}.tier.on .tn{color:var(--sun)}.tier.on .tc{color:#fff}.tier.on .tv{color:rgba(255,255,255,.75)}
+.rx{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px;font-size:12px;color:var(--muted)}
+.rx button{border:1px solid var(--border);background:#fff;color:var(--navy);border-radius:16px;padding:5px 12px;font-weight:800;cursor:pointer;font-size:12px}
+.rx button:hover,.rx button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.mix{display:flex;height:10px;border-radius:6px;overflow:hidden;margin-top:12px;background:#eef2f7}
+.mix span{display:block;height:100%}
+.mixl{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px;font-size:12px;color:var(--slate)}
+.mixl i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+body.spon-mode .o-buy{display:none}
 .spon{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:12px 14px;margin-bottom:14px}
 .spon-h{display:flex;flex-direction:column;gap:2px;margin-bottom:8px}
 .spon-in{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -250,16 +266,16 @@ body{font-size:12px}.total{padding:14px 18px;border-radius:14px;margin-bottom:10
       <div class="total-s" id="t-sub">Indicative estimate · not a confirmed quotation</div>
     </div>
     <div class="spon" id="spon">
-      <div class="spon-h"><span class="sec-t" style="margin:0">Sponsorship target</span><span class="hint" style="margin:0">Optional. Enter what the sponsor pays and the value you want to give, then build the package.</span></div>
-      <div class="spon-in"><div><label class="f" for="s-cash">Sponsor pays (J$, before GCT)</label><input class="in" id="s-cash" inputmode="decimal" placeholder="e.g. 650,000" oninput="saveMeta()"></div>
+      <div class="spon-h"><span class="sec-t" style="margin:0">Sponsorship target</span><span class="hint" style="margin:0">Pick a tier, or enter a custom amount. Then build the package to the value target.</span></div>
+      <div class="tiers" id="spon-tiers"></div><input type="hidden" id="s-tier"><div class="spon-in"><div><label class="f" for="s-cash">Sponsor pays (J$, before GCT)</label><input class="in" id="s-cash" inputmode="decimal" placeholder="e.g. 650,000" oninput="saveMeta()"></div>
       <div><label class="f" for="s-target">Value to give (J$, rate card)</label><input class="in" id="s-target" inputmode="decimal" placeholder="e.g. 2,000,000" oninput="saveMeta()"></div></div>
-      <div id="spon-bar"></div>
+      <div class="rx" id="spon-rx"></div><div id="spon-bar"></div>
     </div>
     <div class="chips" id="chips"></div>
     <div class="opts">
-      <div><label class="f" for="o-disc">Additional discount % (needs approval)</label><input class="in" id="o-disc" inputmode="decimal" placeholder="0" oninput="saveMeta()"></div>
+      <div class="o-buy"><label class="f" for="o-disc">Additional discount % (needs approval)</label><input class="in" id="o-disc" inputmode="decimal" placeholder="0" oninput="saveMeta()"></div>
       <div><label class="f" for="o-fx">USD to JMD rate (for USD items)</label><input class="in" id="o-fx" inputmode="decimal" placeholder="Enter rate" oninput="saveMeta()"></div>
-      <label class="chk"><input type="checkbox" id="o-impact" checked onchange="saveMeta()"> Impact Discount: 15% off with any 2+ brands</label>
+      <label class="chk o-buy"><input type="checkbox" id="o-impact" checked onchange="saveMeta()"> Impact Discount: 15% off with any 2+ brands</label>
       <label class="chk"><input type="checkbox" id="o-gct" checked onchange="saveMeta()"> Show GCT (15%)</label>
     </div>
     <div id="lines"></div>
@@ -356,6 +372,8 @@ const BUNDLE={'Social Bundle 1: 1 IG post, 1 FB post':32550,'Social Bundle 2: 1 
 
 
 const IMPACT=.15, GCT=.15;
+/* sponsorship tiers: cash the sponsor pays and the value multiple we give at rate card */
+const TIERS=[{id:'bronze',name:'Bronze',cash:250000,x:2},{id:'silver',name:'Silver',cash:500000,x:2.5},{id:'gold',name:'Gold',cash:1000000,x:3}];
 
 /* ================= products ================= */
 const K=o=>Object.keys(o).map(k=>[k,k]);
@@ -461,10 +479,10 @@ function totals(){const fx=num($('o-fx').value),t={by:{},usdBy:{},jmd:0,usd:0,fx
   t.impact=($('o-impact').checked&&t.nb>=2)?Math.round(t.sub*IMPACT):0;
   const dp=Math.min(Math.max(num($('o-disc').value),0),100);t.dp=dp;t.extra=Math.round((t.sub-t.impact)*dp/100);
   t.net=t.sub-t.impact-t.extra;t.gct=$('o-gct').checked?t.net*GCT:0;t.grand=t.net+t.gct;return t}
-function render(){const t=totals(),gct=$('o-gct').checked;
-  $('t-label').textContent='Estimated total investment (JMD)'+(gct?', including GCT':', before GCT');
-  $('t-grand').innerHTML='<span class="cur">JMD</span> '+Math.round(t.grand).toLocaleString('en-US');
-  let sub='Indicative estimate · not a confirmed quotation';if(t.usd>0&&!(t.fx>0))sub=money(t.usd,'USD')+' of USD items not included. Enter the exchange rate to add them.';$('t-sub').textContent=sub;
+function render(){const t=totals(),gct=$('o-gct').checked,cash=num($('s-cash').value),spon=cash>0;document.body.classList.toggle('spon-mode',spon);
+  $('t-label').textContent=(spon?'Sponsorship investment (JMD)':'Estimated total investment (JMD)')+(gct?', including GCT':', before GCT');
+  $('t-grand').innerHTML='<span class="cur">JMD</span> '+Math.round(spon?cash*(gct?1+GCT:1):t.grand).toLocaleString('en-US');
+  let sub='Indicative estimate · not a confirmed quotation';if(t.usd>0&&!(t.fx>0))sub=money(t.usd,'USD')+' of USD items not included. Enter the exchange rate to add them.';if(spon){const ct=curTier();sub=(ct&&ct.id!=='custom'?ct.name+' sponsorship · ':'')+(t.sub>0?'Delivers '+money(Math.round(t.sub))+' in rate card value · '+(t.sub/cash).toFixed(1)+'x the investment':'Add the package to show the value delivered')};$('t-sub').textContent=sub;
   $('chips').innerHTML=ORDER.map(m=>'<div class="chip'+(t.by[m]?' has':'')+'" data-m="'+m+'"><div class="chip-l">'+MEDIA[m].label+'</div><div class="chip-v">'+(t.by[m]?money(Math.round(t.by[m])):'JMD 0')+'</div></div>').join('');
   let h='';ORDER.forEach(m=>{const ls=lines.filter(l=>l.m===m);if(!ls.length)return;
     h+='<div class="card" data-m="'+m+'"><div class="card-h"><span class="m"><span class="mtag"></span>'+MEDIA[m].label+'</span><span>'+money(Math.round(t.by[m]))+'</span></div>';
@@ -478,10 +496,23 @@ function render(){const t=totals(),gct=$('o-gct').checked;
   if(t.extra)s+='<div class="sum-r g"><span>Additional discount ('+t.dp+'%), subject to approval</span><span>-'+money(t.extra)+'</span></div>';
   s+='<div class="sum-r b"><span>Net before GCT</span><span>'+money(Math.round(t.net))+'</span></div>';
   if(gct)s+='<div class="sum-r"><span>GCT (15%)</span><span>'+money(Math.round(t.gct))+'</span></div><div class="sum-r b"><span>Total including GCT</span><span>'+money(Math.round(t.grand))+'</span></div>';
+  if(spon){s='<div class="sum-r"><span>Media value at rate card</span><span>'+money(Math.round(t.sub))+'</span></div>';
+   if(t.usd>0)s+='<div class="sum-r" style="color:var(--muted);font-size:12.5px"><span>USD items '+(t.fx>0?'converted at '+t.fx:'(not in value)')+'</span><span>'+money(t.usd,'USD')+'</span></div>';
+   s+='<div class="sum-r g"><span>Value for money</span><span>'+(t.sub/cash).toFixed(1)+'x</span></div>';
+   s+='<div class="sum-r b"><span>Sponsor investment, before GCT</span><span>'+money(Math.round(cash))+'</span></div>';
+   if(gct)s+='<div class="sum-r"><span>GCT (15%)</span><span>'+money(Math.round(cash*GCT))+'</span></div><div class="sum-r b"><span>Total payable including GCT</span><span>'+money(Math.round(cash*(1+GCT)))+'</span></div>'}
   $('sum').innerHTML=s;sponBar(t);const ub=$('undo-btn');if(ub){ub.textContent='Undo remove'+(undoStack.length?' ('+undoStack.length+')':'');ub.disabled=!undoStack.length;ub.style.opacity=undoStack.length?1:.45}}
 
 
-function sponBar(t){const cash=num($('s-cash').value),tg=num($('s-target').value),el=$('spon-bar');if(!el)return;
+const kfmt=n=>n>=1e6?'J$'+(n/1e6).toString().replace(/\.0$/,'')+'M':'J$'+Math.round(n/1e3)+'K';
+function curTier(){const id=$('s-tier').value;if(id==='custom')return{id:'custom',name:'Custom'};const T=TIERS.find(x=>x.id===id);if(T&&num($('s-cash').value)===T.cash)return T;return num($('s-cash').value)>0?{id:'custom',name:'Custom'}:null}
+function setTier(id){if(id==='custom'){$('s-tier').value='custom';if(!num($('s-cash').value))$('s-cash').focus()}else{const T=TIERS.find(x=>x.id===id);$('s-tier').value=id;$('s-cash').value=T.cash.toLocaleString('en-US');$('s-target').value=Math.round(T.cash*T.x).toLocaleString('en-US')}saveMeta()}
+function renderTiers(){const el=$('spon-tiers');if(!el)return;const ct=curTier();
+ el.innerHTML=TIERS.map(T=>'<button type="button" class="tier'+(ct&&ct.id===T.id?' on':'')+'" onclick="setTier(\''+T.id+'\')"><div class="tn">'+T.name+'</div><div class="tc">'+kfmt(T.cash)+'</div><div class="tv">'+kfmt(T.cash*T.x)+' value · '+T.x+'x</div></button>').join('')+
+ '<button type="button" class="tier'+(ct&&ct.id==='custom'?' on':'')+'" onclick="setTier(\'custom\')"><div class="tn">Custom</div><div class="tc">Your amount</div><div class="tv">Set cash and value</div></button>'}
+function setRatio(r){const c=num($('s-cash').value);if(!(c>0)){toast('Enter what the sponsor pays first');return}$('s-target').value=Math.round(c*r).toLocaleString('en-US');saveMeta()}
+function sponBar(t){renderTiers();const cash=num($('s-cash').value),tg=num($('s-target').value),el=$('spon-bar');if(!el)return;
+ const rx=$('spon-rx');if(rx)rx.innerHTML=cash>0?'Set value to '+[2,2.5,3,4].map(r=>'<button type="button" class="'+(tg>0&&Math.abs(tg-cash*r)<1?'on':'')+'" onclick="setRatio('+r+')">'+r+'x</button>').join('')+' the investment':'';
  if(!(tg>0)&&!(cash>0)){el.innerHTML='';return}
  const built=t.sub,j=n=>money(Math.round(n));let h='';
  if(tg>0){const pct=Math.min(built/tg*100,100),left=tg-built,cls=built>tg*1.02?'over':built>=tg*0.98?'done':'';
@@ -489,24 +520,26 @@ function sponBar(t){const cash=num($('s-cash').value),tg=num($('s-target').value
  const k=[];k.push(['Built at rate card',j(built),'']);if(tg>0)k.push([tg-built>0?'Still to add':'Over target',j(Math.abs(tg-built)),tg-built>0?'':(built>tg*1.02?'o':'g')]);
  if(cash>0){k.push(['Sponsor pays',j(cash),'']);k.push(['Value for money',(built/cash).toFixed(1)+'x'+(tg>0?' (target '+(tg/cash).toFixed(1)+'x)':''),''])}
  h+='<div class="sb-k">'+k.map(x=>'<div class="'+x[2]+'">'+x[0]+'<b>'+x[1]+'</b></div>').join('')+'</div>';
- if(t.impact||t.extra)h+='<p class="hint">Rate card value is before the Impact and additional discounts, which apply to media buys, not to a sponsorship value.</p>';
+ if(built>0){const C={tv:'#8a1c2e',radio:'#ec7a1c',print:'#0a3e78',digital:'linear-gradient(90deg,#0B6BD8,#C6208E)'};const parts=ORDER.filter(m=>t.by[m]>0);
+   h+='<div class="mix">'+parts.map(m=>'<span style="width:'+(t.by[m]/built*100).toFixed(2)+'%;background:'+C[m]+'"></span>').join('')+'</div><div class="mixl">'+parts.map(m=>'<span><i style="background:'+C[m]+'"></i>'+MEDIA[m].label+' '+Math.round(t.by[m]/built*100)+'%</span>').join('')+'</div>'}
+ if(!cash&&(t.impact||t.extra))h+='<p class="hint">Rate card value is before the Impact and additional discounts.</p>';
  el.innerHTML=h}
 /* ================= actions ================= */
 function today(){return new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}
-function estText(){const t=totals(),g=id=>$(id).value.trim();let o='RJRGLEANER MEDIA ESTIMATE (internal, not an official quotation)\n';
+function estText(){const t=totals(),g=id=>$(id).value.trim();let o=(num($('s-cash').value)>0?'RJRGLEANER SPONSORSHIP PACKAGE':'RJRGLEANER MEDIA ESTIMATE')+' (internal, not an official quotation)\n';
   if(g('client'))o+='Client: '+g('client')+'\n';if(g('contact'))o+='Contact: '+g('contact')+'\n';if(g('campaign'))o+='Campaign: '+g('campaign')+'\n';if(g('cdate'))o+='Dates: '+g('cdate')+'\n';if(g('rep'))o+='Prepared by: '+g('rep')+'\n';o+='Date: '+today()+'\n';
   ORDER.forEach(m=>{const ls=lines.filter(l=>l.m===m);if(!ls.length)return;o+='\n'+MEDIA[m].label.toUpperCase()+'  '+money(Math.round(t.by[m]))+'\n';ls.forEach(l=>{o+='- '+l.desc+(l.det?', '+l.det:'')+': '+(l.unit?money(l.unit,l.cur)+' x '+l.qty.toLocaleString('en-US')+' = '+money(l.unit*l.qty,l.cur):'no charge')+'\n'})});
-  o+='\nSubtotal: '+money(Math.round(t.sub))+'\n';if(t.usd>0)o+='USD items: '+money(t.usd,'USD')+(t.fx>0?' (converted at '+t.fx+')':' (not in total)')+'\n';
-  if(t.impact)o+='Impact Discount (15%): -'+money(t.impact)+'\n';if(t.extra)o+='Additional discount ('+t.dp+'%), subject to approval: -'+money(t.extra)+'\n';
-  o+='Net before GCT: '+money(Math.round(t.net))+'\n';if($('o-gct').checked)o+='GCT (15%): '+money(Math.round(t.gct))+'\nTotal including GCT: '+money(Math.round(t.grand))+'\n';
-  {const c=num($('s-cash').value),tg=num($('s-target').value);if(c>0||tg>0)o+='\nSPONSORSHIP\n'+(c>0?'Sponsor pays: '+money(c)+' + GCT\n':'')+(tg>0?'Value target: '+money(tg)+'\n':'')+'Value built at rate card: '+money(Math.round(t.sub))+(c>0?' ('+(t.sub/c).toFixed(1)+'x the sponsor investment)':'')+'\n'}
+  o+='\n'+(num($('s-cash').value)>0?'Media value at rate card: ':'Subtotal: ')+money(Math.round(t.sub))+'\n';if(t.usd>0)o+='USD items: '+money(t.usd,'USD')+(t.fx>0?' (converted at '+t.fx+')':' (not in total)')+'\n';
+  const cashE=num($('s-cash').value);if(!cashE){if(t.impact)o+='Impact Discount (15%): -'+money(t.impact)+'\n';if(t.extra)o+='Additional discount ('+t.dp+'%), subject to approval: -'+money(t.extra)+'\n';
+  o+='Net before GCT: '+money(Math.round(t.net))+'\n';if($('o-gct').checked)o+='GCT (15%): '+money(Math.round(t.gct))+'\nTotal including GCT: '+money(Math.round(t.grand))+'\n'}
+  {const c=num($('s-cash').value),tg=num($('s-target').value);if(c>0||tg>0){o+='\nSPONSORSHIP'+((ct=>ct&&ct.id!=='custom'?': '+ct.name.toUpperCase()+' TIER':'')(curTier()))+'\n'+(c>0?'Sponsor investment: '+money(c)+' + GCT'+($('o-gct').checked?' (total payable '+money(Math.round(c*(1+GCT)))+')':'')+'\n':'')+(tg>0?'Value target: '+money(tg)+'\n':'')+'Value delivered at rate card: '+money(Math.round(t.sub))+(c>0?' ('+(t.sub/c).toFixed(1)+'x the investment)':'')+'\n';const mx=ORDER.filter(m=>t.by[m]>0).map(m=>MEDIA[m].label+' '+Math.round(t.by[m]/t.sub*100)+'%');if(mx.length)o+='Value mix: '+mx.join(', ')+'\n'}}
   return o+'\nAll pricing is subject to an official contract, final confirmation, availability and approval.'}
 function copyEst(){if(!lines.length){toast('Nothing to copy yet');return}const txt=estText();const fb=()=>{const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();toast(ok?'Estimate copied':'Copy was blocked by the browser')};
   try{navigator.clipboard.writeText(txt).then(()=>toast('Estimate copied'),fb)}catch(e){fb()}}
 function fillPH(){const g=id=>$(id).value.trim(),rows=[['Client',g('client')],['Contact',g('contact')],['Campaign',g('campaign')],['Dates',g('cdate')],['Prepared by',g('rep')],['Date',today()]].filter(r=>r[1]);$('ph').innerHTML='<div class="ph-top"><img src="'+document.querySelector('.logo-img').src+'" alt="RJRGLEANER Always On"><div><div class="ph-t">Media Calculator</div><div class="ph-s">Estimate · TV · Radio · Print · Digital</div></div></div><div class="ph-g">'+rows.map(r=>'<div><span>'+esc(r[0])+'</span>'+esc(r[1])+'</div>').join('')+'</div>'}
 window.addEventListener('beforeprint',fillPH);
 function doPrint(){fillPH();try{window.print()}catch(e){toast('Printing is not available here. Use Copy estimate.')}}
-function resetAll(){if(lines.length)snap();const had=lines.length;lines=[];['client','contact','campaign','cdate','rep','o-disc','o-fx','s-cash','s-target'].forEach(i=>$(i).value='');$('o-impact').checked=true;$('o-gct').checked=true;save();render();if(had)toast('Plan cleared',1)}
+function resetAll(){if(lines.length)snap();const had=lines.length;lines=[];['client','contact','campaign','cdate','rep','o-disc','o-fx','s-cash','s-target','s-tier'].forEach(i=>$(i).value='');$('o-impact').checked=true;$('o-gct').checked=true;save();render();if(had)toast('Plan cleared',1)}
 let tt;function toast(m,u){const e=$('toast');e.textContent=m.length>70?m.slice(0,67)+'...':m;if(u){const b=document.createElement('button');b.type='button';b.className='undo-b';b.textContent='Undo';b.onclick=undo;e.appendChild(b)}e.style.display='flex';clearTimeout(tt);tt=setTimeout(()=>e.style.display='none',u?8000:2200)}
 /* ================= rate card library ================= */
 const CARDS=[
@@ -614,7 +647,7 @@ function agrBlocks(){agrLoad();const M=agrModel(),A=AG,co=A.company||'[PARTNER]'
    if(isB(b.name)&&!(M.list[i+1]&&isB(M.list[i+1].name)))P([['NB: Commercials or promos for brands or online platforms that compete with those within the RJRGLEANER Communications Group will not be aired.',1]]);
    if(b.name==='Print'){P([['Conditions – Print',1]],{after:4,keep:1});B.push({k:'li',lvl:0,r:[['All advertisements (insertion order and artwork) placed under this agreement must be delivered to the Business Development & Marketing team three (3) working days prior to the first scheduled publication date.']]});if(A.printto)B.push({k:'li',lvl:0,r:[['Send insertion order and artwork to '],[A.printto,1]]});B.push({k:'gap'})}});
  let tot='Total value of our offer is '+jd(M.total)+' + GCT'+(M.usd?', plus USD $'+M.usd.toLocaleString('en-US')+' + GCT':'')+'.';
- if(fee>0&&A.type==='sponsor')tot+=' The sponsorship investment is '+jd(fee)+' + GCT.';
+ if(fee>0&&A.type==='sponsor'){const ct=curTier();tot+=' The '+(ct&&ct.id!=='custom'&&num($('s-cash').value)===fee?ct.name+' ':'')+'sponsorship investment is '+jd(fee)+' + GCT.'}
  if(fee>0&&A.type==='contra')tot+=' This is in exchange for goods and services valued at '+jd(fee)+' + GCT, as set out below.';
  P([[tot,1]]);
  if(L(A.req).length){P([['In return, the RJRGLEANER Communications Group requires the following:',1]],{after:4,keep:1});L(A.req).forEach(x=>B.push({k:'li',lvl:0,r:[[x]]}));B.push({k:'gap'})}
@@ -698,8 +731,8 @@ function openAgr(){if(!lines.length){toast('Add the media package to the plan fi
 function closeAgr(){$('ov-agr').classList.remove('open')}
 const KEY='rg-media-calc-v1';
 function saveMeta(){save();render()}
-function save(){try{const meta={};['client','contact','campaign','cdate','rep','o-disc','o-fx','s-cash','s-target'].forEach(i=>meta[i]=$(i).value);meta.impact=$('o-impact').checked;meta.gct=$('o-gct').checked;localStorage.setItem(KEY,JSON.stringify({lines,nid,meta}))}catch(e){}}
-function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(!d)return;lines=(d.lines||[]).filter(l=>l&&MEDIA[l.m]);nid=d.nid||lines.length+1;const m=d.meta||{};['client','contact','campaign','cdate','rep','o-disc','o-fx','s-cash','s-target'].forEach(i=>{if(m[i])$(i).value=m[i]});if(m.impact===false)$('o-impact').checked=false;if(m.gct===false)$('o-gct').checked=false}catch(e){}}
+function save(){try{const meta={};['client','contact','campaign','cdate','rep','o-disc','o-fx','s-cash','s-target','s-tier'].forEach(i=>meta[i]=$(i).value);meta.impact=$('o-impact').checked;meta.gct=$('o-gct').checked;localStorage.setItem(KEY,JSON.stringify({lines,nid,meta}))}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(!d)return;lines=(d.lines||[]).filter(l=>l&&MEDIA[l.m]);nid=d.nid||lines.length+1;const m=d.meta||{};['client','contact','campaign','cdate','rep','o-disc','o-fx','s-cash','s-target','s-tier'].forEach(i=>{if(m[i])$(i).value=m[i]});if(m.impact===false)$('o-impact').checked=false;if(m.gct===false)$('o-gct').checked=false}catch(e){}}
 load();renderTabs();renderForm();render();
 </script>
 </body>
