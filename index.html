@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>RJRGLEANER Media Calculator</title>
-<meta name="claude:search" content="Internal sales estimate calculator for RJRGLEANER covering TV, radio, print and digital. A rep picks a medium, adds rate card line items with quantities, and sees a running estimate with discounts and GCT. A rate card library lets them view or download each source rate card. Always On branded two-column tool with a quote summary on the right. Also called the rate calculator or media calculator.">
+<meta name="claude:search" content="Internal sales estimate calculator for RJRGLEANER covering TV, radio, print and digital. A rep picks a medium, adds rate card line items with quantities, and sees a running estimate with discounts and GCT. A rate card library lets them view or download each source rate card. Always On branded tool with a live quote summary. Also called the rate calculator or media calculator.">
 <meta name="robots" content="noindex">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Archivo+Black&display=swap" rel="stylesheet">
 <style>
@@ -274,7 +274,7 @@ body{font-size:12px}.total{padding:14px 18px;border-radius:14px;margin-bottom:10
     <div class="sec">
       <div class="sec-t">Sponsorship</div>
       <div class="builder spon-l">
-        <p class="hint" style="margin:0 0 10px">Optional. Once the plan is built, enter what the sponsor pays. The tier and value target follow from the amount, and the result shows on the right.</p>
+        <p class="hint" style="margin:0 0 10px">Optional. Once the plan is built, enter what the sponsor pays. The tier and value target follow from the amount, and the result shows with the totals.</p>
         <div class="tiers" id="spon-tiers"></div><input type="hidden" id="s-tier"><input type="hidden" id="s-tauto" value="1">
         <div class="spon-in"><div><label class="f" for="s-cash">Sponsor pays (J$, before GCT)</label><input class="in" id="s-cash" inputmode="decimal" placeholder="e.g. 450,000" oninput="cashIn()"></div>
         <div><label class="f" for="s-target">Value to give (J$, rate card)</label><input class="in" id="s-target" inputmode="decimal" placeholder="Fills in from the tier" oninput="$('s-tauto').value='0';saveMeta()"></div></div>
@@ -543,7 +543,7 @@ function render(){const t=totals(),gct=$('o-gct').checked,cash=num($('s-cash').v
     const hk=[...new Set(ls.flatMap(logoKeys))];h+='<div class="card" data-m="'+m+'"><div class="card-h"><span style="display:inline-flex;align-items:center"><span class="m"><span class="mtag"></span>'+MEDIA[m].label+'</span>'+(hk.length?'<span class="hmarks">'+logoHTML(hk,22)+'</span>':'')+'</span><span>'+money(Math.round(t.by[m]))+'</span></div>';
     ls.forEach(l=>{h+='<div class="line"><div><div class="line-n">'+(platKeys(l).length?'<span class="marks">'+platHTML(platKeys(l),16)+'</span>':'')+esc(l.desc)+'</div><div class="line-d">'+esc([l.m==='tv'||l.brand==='Custom'||l.desc.indexOf(l.brand)===0?'':l.brand,l.det].filter(Boolean).join(' · '))+'</div></div><div><div class="line-v">'+lineMoney(l.unit*l.qty,l.cur)+'</div><div class="line-u">'+(l.unit?money(l.unit,l.cur)+' x '+l.qty.toLocaleString('en-US'):'Added value')+'</div></div><div class="lq"><button type="button" aria-label="Increase quantity" onclick="bumpLine('+l.id+',1)">&#9650;</button><button type="button" aria-label="Decrease quantity" onclick="bumpLine('+l.id+',-1)">&#9660;</button></div><button class="x" title="Remove" aria-label="Remove line" onclick="removeLine('+l.id+')">&#10005;</button></div>'});
     h+='</div>'});
-  $('lines').innerHTML=h||'<div class="card"><div class="empty">Pick a medium on the left and add line items to build the plan.</div></div>';
+  $('lines').innerHTML=h||'<div class="card"><div class="empty">Pick TV, Radio, Print or Digital under Build the plan and add line items.</div></div>';
   let s='<div class="sum-r"><span>Subtotal</span><span>'+money(Math.round(t.sub))+'</span></div>';
   if(t.usd>0)s+='<div class="sum-r" style="color:var(--muted);font-size:12.5px"><span>USD items '+(t.fx>0?'converted at '+t.fx:'(not in total)')+'</span><span>'+money(t.usd,'USD')+'</span></div>';
   if(t.impact)s+='<div class="sum-r g"><span>Impact Discount, 15% ('+t.nb+' brands)</span><span>-'+money(t.impact)+'</span></div>';
