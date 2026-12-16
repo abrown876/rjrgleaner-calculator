@@ -199,6 +199,10 @@ body.spon-mode .o-buy{display:none}
 .picon{display:inline-block;vertical-align:middle}.picon svg{width:100%;height:100%;display:block}
 .hmarks{display:inline-flex;align-items:center;gap:6px;margin-left:10px;padding-left:10px;border-left:1px solid var(--border)}
 .prev-l{display:flex;align-items:center;gap:6px;margin-bottom:4px;min-height:24px}
+.cbtn{border:1px dashed var(--border);background:#fff;color:var(--navy);border-radius:22px;padding:9px 16px;font-weight:800;cursor:pointer;font-size:13px}
+.cbtn:hover{border-color:var(--navy);background:#f4f7fb}
+.cadd{display:block;width:100%;margin-top:10px;border-radius:12px;padding:11px}
+.cbox{margin-top:10px}
 .spon{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:12px 14px;margin-bottom:14px}
 .spon-h{display:flex;flex-direction:column;gap:2px;margin-bottom:8px}
 .spon-in{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -251,6 +255,15 @@ body{font-size:12px}.total{padding:14px 18px;border-radius:14px;margin-bottom:10
       <div class="sec-t">Build the plan</div>
       <div class="tabs" id="tabs"></div>
       <div class="builder" id="builder"></div>
+      <button type="button" class="cbtn cadd" id="c-open" onclick="toggleCustom(true)">+ Custom line item</button>
+      <div class="builder cbox" id="c-box" data-m="tv" style="display:none">
+        <div class="fgrid">
+          <div class="wide"><label class="f" for="c-name">Description</label><input class="in" id="c-name" placeholder="e.g. TVJ outside broadcast, production fee"></div>
+          <div><label class="f" for="c-med">Medium</label><select class="in" id="c-med" onchange="document.getElementById('c-box').dataset.m=this.value"><option value="tv">TV</option><option value="radio">Radio</option><option value="print">Print</option><option value="digital">Digital</option></select></div>
+          <div><label class="f" for="c-price">Price (JMD)</label><input class="in" id="c-price" inputmode="decimal"></div>
+        </div>
+        <div class="prev"><span class="prev-s">For anything quoted off the rate card.</span><span style="display:flex;gap:8px"><button type="button" class="cbtn" onclick="toggleCustom(false)">Cancel</button><button class="add" onclick="addCustom()">Add</button></span></div>
+      </div>
     </div>
     <div class="sec">
       <div class="sec-t">Sponsorship</div>
@@ -263,18 +276,7 @@ body{font-size:12px}.total{padding:14px 18px;border-radius:14px;margin-bottom:10
         <div id="spon-tierline"></div>
       </div>
     </div>
-    <div class="sec">
-      <div class="sec-t">Custom line item</div>
-      <div class="builder" id="c-box" data-m="tv">
-        <div class="fgrid">
-          <div class="wide"><label class="f" for="c-name">Description</label><input class="in" id="c-name" placeholder="e.g. TVJ outside broadcast, production fee"></div>
-          <div><label class="f" for="c-med">Medium</label><select class="in" id="c-med" onchange="document.getElementById('c-box').dataset.m=this.value"><option value="tv">TV</option><option value="radio">Radio</option><option value="print">Print</option><option value="digital">Digital</option></select></div>
-          <div><label class="f" for="c-price">Price (JMD)</label><input class="in" id="c-price" inputmode="decimal"></div>
-        </div>
-        <div class="prev"><span class="prev-s">For anything quoted off the rate card.</span><button class="add" onclick="addCustom()">Add</button></div>
       </div>
-    </div>
-  </div>
   <div class="right">
     <div class="ph" id="ph"></div>
     <div class="total">
@@ -509,7 +511,8 @@ function setVal(k,val,soft){F[cur].v[k]=val;if(soft)preview();else renderForm()}
 function stepVal(k,d){const f=prod(cur).fields.find(x=>x.k===k),n=Math.max((f&&f.min)||1,Math.round(num(F[cur].v[k]))+d);F[cur].v[k]=n;const e=$('f-'+k);if(e)e.value=n;preview()}
 function bumpLine(id,d){const l=lines.find(x=>x.id===id);if(!l)return;l.qty=Math.max(1,Math.round(l.qty)+d);save();render()}
 function addLine(){const r=calcCur();if(!r)return;lines.push({id:nid++,m:cur,brand:r.brand,desc:r.desc,det:r.det||'',unit:r.unit,qty:r.qty,cur:r.cur,src:r.src,k:prod(cur).id,v:JSON.parse(JSON.stringify(resolve(cur)))});save();render();toast('Added to plan')}
-function addCustom(){const n=$('c-name').value.trim(),p=num($('c-price').value);if(!n&&!p){toast('Add a description and price');return}lines.push({id:nid++,m:$('c-med').value,brand:'Custom',desc:n||'Custom item',det:'Custom line item',unit:p,qty:1,cur:'JMD',src:null});$('c-name').value='';$('c-price').value='';save();render()}
+function toggleCustom(on){if(on){$('c-med').value=cur;$('c-box').dataset.m=cur}$('c-box').style.display=on?'':'none';$('c-open').style.display=on?'none':'';if(on)$('c-name').focus()}
+function addCustom(){const n=$('c-name').value.trim(),p=num($('c-price').value);if(!n&&!p){toast('Add a description and price');return}lines.push({id:nid++,m:$('c-med').value,brand:'Custom',desc:n||'Custom item',det:'Custom line item',unit:p,qty:1,cur:'JMD',src:null});$('c-name').value='';$('c-price').value='';save();render();toggleCustom(false);toast('Custom item added')}
 let undoStack=[];
 function snap(){undoStack.push(JSON.stringify(lines));if(undoStack.length>10)undoStack.shift()}
 function removeLine(id){const l=lines.find(x=>x.id===id);if(!l)return;snap();lines=lines.filter(x=>x.id!==id);save();render();toast('Removed: '+l.desc,1)}
