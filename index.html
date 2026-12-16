@@ -140,6 +140,37 @@ label.f{display:block;font-size:11.5px;font-weight:600;color:var(--slate);margin
 @media(max-width:600px){.rc-row{flex-direction:column;align-items:flex-start}.line{grid-template-columns:1fr auto auto;}.line>div:nth-child(2){grid-column:1/2}}
 .undo-b{border:none;background:var(--on);color:var(--deep);font-weight:800;border-radius:14px;padding:5px 12px;cursor:pointer;font-size:12px}
 .toast{align-items:center;gap:12px;max-width:92vw;position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--deep);color:#fff;padding:10px 18px;border-radius:22px;font-size:12.5px;font-weight:700;display:none;z-index:120}
+.agr-btn{background:linear-gradient(90deg,#0B6BD8 0%,#C6208E 100%);border-color:transparent}
+#ov-agr{align-items:stretch;padding:2vh 14px}
+.agr-wrap{background:#fff;border-radius:18px;width:100%;max-width:1320px;margin:0 auto;padding:16px 18px;display:flex;flex-direction:column;min-height:0}
+.agr-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-bottom:12px;border-bottom:1px solid var(--border);margin-bottom:12px}
+.agr-bar .rc-b{flex-wrap:wrap}
+.agr-h{font-family:'Archivo Black','Archivo',sans-serif;color:var(--navy);font-size:20px}
+.agr-cols{display:grid;grid-template-columns:380px 1fr;gap:16px;align-items:start}
+@media(max-width:900px){.agr-cols{grid-template-columns:1fr}}
+.agr-form .sec-t{margin-top:14px}.agr-form .sec-t:first-child{margin-top:0}
+.agr-form label.f{margin-top:7px}
+.agr-form textarea.in{min-height:84px;resize:vertical;font-family:inherit;line-height:1.45}
+.agr-prev{background:#eef2f7;border-radius:14px;padding:14px;min-width:0}
+.agr-stat{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.agr-stat div{background:#fff;border:1px solid var(--border);border-radius:10px;padding:7px 11px;font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.12em}
+.agr-stat b{display:block;font-family:'Archivo Black','Archivo',sans-serif;font-size:15px;color:var(--navy);letter-spacing:0;text-transform:none}
+.agr-doc{background:#fff;max-width:8.5in;margin:0 auto;padding:.7in .8in;box-shadow:0 4px 24px rgba(10,47,94,.12);font-family:Arial,Helvetica,sans-serif;font-size:11pt;line-height:1.45;color:#111}
+.agr-doc p{margin:0 0 10px}.agr-doc ul{margin:0 0 10px 22px;padding:0}.agr-doc li{margin:2px 0}.agr-doc ul ul{margin:2px 0 4px 20px;list-style:circle}
+.agr-doc .lh{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:22px}.agr-doc .lh img{height:46px}
+.agr-doc .bh{font-weight:700;margin:14px 0 4px}.agr-doc .re{font-weight:700;margin:12px 0}
+.agr-doc .tot{font-weight:700;margin:14px 0}.agr-doc .nb{font-size:10pt}
+.agr-doc .sig{display:grid;grid-template-columns:1fr 1fr;gap:28px 40px;margin:34px 0 18px}.agr-doc .sig div{font-size:10.5pt}.agr-doc .sig .ln{border-top:1px dotted #333;margin-bottom:6px;width:85%}
+.agr-doc .cc{font-size:10pt;margin-top:16px}
+.agr-doc .keep{break-inside:avoid;page-break-inside:avoid}.agr-doc .bh{break-after:avoid;page-break-after:avoid}.agr-doc li{break-inside:avoid}
+.agr-doc ol.tc{margin:0 0 10px 26px;padding:0;list-style:lower-roman}
+@media print{
+body.agr-print .header,body.agr-print .main,body.agr-print #ov-rc,body.agr-print .toast{display:none!important}
+body.agr-print #ov-agr{display:block!important;position:static;background:none;padding:0;overflow:visible}
+body.agr-print .agr-bar,body.agr-print .agr-form,body.agr-print .agr-stat,body.agr-print .ph{display:none!important}
+body.agr-print .agr-wrap{padding:0;max-width:none;border-radius:0}body.agr-print .agr-cols{display:block}body.agr-print .agr-prev{background:none;padding:0}
+body.agr-print .agr-doc{box-shadow:none;padding:0;max-width:none}
+}
 .ph{display:none}
 @media print{
 @page{size:letter;margin:12mm}
@@ -210,6 +241,7 @@ body{font-size:12px}.total{padding:14px 18px;border-radius:14px;margin-bottom:10
     <div class="warn">Estimate only. This calculator is an internal tool for sales reference. Figures are indicative and are not an official quotation or contract. All pricing is subject to an official contract, final confirmation, availability and approval.</div>
     <div class="acts">
       <button class="btn" onclick="copyEst()">Copy estimate</button>
+      <button class="btn agr-btn" onclick="openAgr()">Partnership agreement</button>
       <button class="btn ghost" onclick="doPrint()">Print / save PDF</button>
       <button class="btn ghost" id="undo-btn" onclick="undo()" disabled>Undo remove</button>
       <button class="btn ghost" onclick="resetAll()">Reset</button>
@@ -217,6 +249,14 @@ body{font-size:12px}.total{padding:14px 18px;border-radius:14px;margin-bottom:10
   </div>
 </div>
 <div class="ov" id="ov-rc" onclick="if(event.target===this)closeCards()"><div class="modal wide" id="rc-modal"></div></div>
+<div class="ov" id="ov-agr"><div class="agr-wrap">
+  <div class="agr-bar"><div><div class="agr-h">Partnership agreement</div><div class="rc-e">Built from the plan on the page. Fill in the partner's side, then download or print.</div></div>
+    <div class="rc-b"><button class="sbtn" onclick="agrWord()">Download Word</button><button class="sbtn ghost" onclick="agrPrint()">Print / save PDF</button><button class="sbtn ghost" onclick="agrCopy()">Copy text</button><button class="sbtn ghost" onclick="closeAgr()">Close</button></div></div>
+  <div class="agr-cols">
+    <div class="agr-form" id="agr-form"></div>
+    <div class="agr-prev"><div class="agr-stat" id="agr-stat"></div><div class="agr-doc" id="agr-doc"></div></div>
+  </div>
+</div></div>
 <div class="toast" id="toast"></div>
 <script>
 /* ================= RATES · edit prices here ================= */
@@ -378,7 +418,7 @@ function setProd(id){F[cur].pid=id;F[cur].v={};renderForm()}
 function setVal(k,val,soft){F[cur].v[k]=val;if(soft)preview();else renderForm()}
 function stepVal(k,d){const f=prod(cur).fields.find(x=>x.k===k),n=Math.max((f&&f.min)||1,Math.round(num(F[cur].v[k]))+d);F[cur].v[k]=n;const e=$('f-'+k);if(e)e.value=n;preview()}
 function bumpLine(id,d){const l=lines.find(x=>x.id===id);if(!l)return;l.qty=Math.max(1,Math.round(l.qty)+d);save();render()}
-function addLine(){const r=calcCur();if(!r)return;lines.push({id:nid++,m:cur,brand:r.brand,desc:r.desc,det:r.det||'',unit:r.unit,qty:r.qty,cur:r.cur,src:r.src});save();render();toast('Added to plan')}
+function addLine(){const r=calcCur();if(!r)return;lines.push({id:nid++,m:cur,brand:r.brand,desc:r.desc,det:r.det||'',unit:r.unit,qty:r.qty,cur:r.cur,src:r.src,k:prod(cur).id,v:JSON.parse(JSON.stringify(resolve(cur)))});save();render();toast('Added to plan')}
 function addCustom(){const n=$('c-name').value.trim(),p=num($('c-price').value);if(!n&&!p){toast('Add a description and price');return}lines.push({id:nid++,m:$('c-med').value,brand:'Custom',desc:n||'Custom item',det:'Custom line item',unit:p,qty:1,cur:'JMD',src:null});$('c-name').value='';$('c-price').value='';save();render()}
 let undoStack=[];
 function snap(){undoStack.push(JSON.stringify(lines));if(undoStack.length>10)undoStack.shift()}
@@ -461,7 +501,115 @@ async function dlCard(id){const c=CARDS.find(x=>x.id===id);warm(id);toast('Prepa
     if(!ns){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=c.f;document.body.appendChild(a);a.click();a.remove();toast('Download started');return}
     await ns.save({filename:c.f,data:blob});toast('Saved '+c.f)}
   catch(e){const k=e&&e.code;toast(k==='declined'?'Download cancelled':k==='rate_limited'?'One download at a time. Try again in a moment.':k==='host_unavailable'?'This app cannot save files. Open the page in a browser to download.':k==='fetch'?'Could not load that rate card':'Download is not available in this view')}}
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeCards();if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!/INPUT|TEXTAREA|SELECT/.test((e.target||{}).tagName||'')){e.preventDefault();undo()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeCards();closeAgr()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!/INPUT|TEXTAREA|SELECT/.test((e.target||{}).tagName||'')){e.preventDefault();undo()}});
+
+/* ================= partnership agreement ================= */
+const AKEY='rg-media-calc-agr-v1';
+const AGR_DEF={date:'',company:'',contact:'',address:'',property:'',type:'sponsor',fee:'',signame:'',sigtitle:'',
+ req:'Official media partner, with premium logo placement across all platforms (radio, print, digital and stage)\n',
+ extra:'',
+ terms:'RJRGLEANER Communications Group controls scheduling, repeats and advertising inventory.\nThe entitlements set out above cannot be modified without the consent of RJRGLEANER Communications Group.\nAll values are at current rate card and exclude General Consumption Tax (GCT) of 15%.\nIf an agreed spot cannot air, RJRGLEANER Communications Group will provide a spot of equal value within the campaign period.\nThe partner will supply broadcast-ready commercials, artwork and logos in time for the agreed schedule.',
+ printto:'sandra.clue@gleanerjm.com',
+ ours:'Andrew Brown | Group Head of Marketing & Digital Media\nBeverley Thompson | Chief Commercial Officer, RJRGLEANER Communications Group',
+ cc:'Karla Stephens-Hall, Chief Financial Officer\nTara Leevy, Company Secretary, RJRGLEANER Group'};
+let AG=null;
+function agrLoad(){if(AG)return;try{AG=Object.assign({},AGR_DEF,JSON.parse(localStorage.getItem(AKEY)||'{}'))}catch(e){AG=Object.assign({},AGR_DEF)}}
+function agrSave(){try{localStorage.setItem(AKEY,JSON.stringify(AG))}catch(e){}}
+const longDate=()=>new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
+const WORDS=['Zero','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve'];
+const nw=n=>(n===Math.round(n)&&n<=12)?WORDS[n]+' ('+n+')':n.toLocaleString('en-US');
+const noTime=x=>String(x||'').replace(/\s*\((?=[^)]*\d)[^)]*\)\s*$/,'');
+const jd=n=>'$'+Math.round(n).toLocaleString('en-US');
+function blockOf(l){if(l.m==='tv')return'Television Jamaica';if(l.m==='radio'){if(/fame/i.test(l.brand))return'FAME 95FM';if(/radio jamaica/i.test(l.brand))return'Radio Jamaica 94FM';return'Radio'}if(l.m==='print')return'Print';return'Digital'}
+const BORDER=['Television Jamaica','Radio Jamaica 94FM','FAME 95FM','Radio','Print','Digital'];
+const SHORT={'Television Jamaica':'TVJ','Radio Jamaica 94FM':'Radio Jamaica 94FM','FAME 95FM':'FAME 95FM','Radio':'radio','Print':'The Gleaner and The STAR','Digital':'digital'};
+function entOf(l){const v=l.v||{},q=l.qty,k=l.k;
+ if(k==='spot'&&v.len){const any=/any duration/i.test(v.seg||'');const lt=any?'commercials (any length)':v.len+' second commercials';
+   let where=noTime(v.seg);if(l.m==='tv'&&v.day==='Saturday and Sunday')where+=' (weekend)';if(l.m==='radio'&&v.day&&v.day!=='Monday to Friday')where+=' ('+v.day+')';
+   if(v.sur&&v.sur!=='None')where+=', '+v.sur.replace(/\s*\(.*\)/,'').toLowerCase();
+   return{grp:lt,n:q,t:q.toLocaleString('en-US')+' x '+lt+' in '+where,sub:q.toLocaleString('en-US')+' x '+lt+' in '+where}}
+ if(l.brand==='Custom')return{t:(q>1?nw(q)+' x ':'')+l.desc};
+ const W=nw(q)+' ';
+ switch(l.m+':'+k){
+  case'tv:ptn':return{t:W+'Prime Time News segment sponsorship: '+v.seg+' ('+String(v.term).toLowerCase()+' rate)'};
+  case'tv:prog':return{t:W+'programme sponsorship: '+v.seg+' ('+String(v.term).toLowerCase()+' rate)'};
+  case'tv:ts':return{t:W+'time signal'+(q>1?'s':'')+' of 30 days in '+noTime(v.seg)+' ('+String(v.term).toLowerCase()+' rate)'};
+  case'tv:crawl':return{t:v.type==='Basic crawl production'?W+'basic crawl production':W+String(v.type).toLowerCase()+' in '+noTime(v.seg)};
+  case'tv:pb':return{t:W+'paid broadcast of '+v.len+' in '+noTime(v.seg)};
+  case'tv:int':return{t:W+v.item};
+  case'radio:ob':return{t:W+'outside broadcast, '+v.opt+', '+v.reg};
+  case'radio:oth':return{t:W+v.item};
+  case'radio:ts':return{t:'Time signal in '+v.seg+' for '+nw(q).toLowerCase()+' month'+(q>1?'s':'')+' ('+String(v.term).toLowerCase()+')'};
+  case'print:disp':return{t:W+v.cols+' col x '+v.cm+' cm ad in the '+v.pub+', '+String(v.col).toLowerCase()+(v.pos&&v.pos!=='None'?', '+v.pos.replace(/\s*\(.*\)/,'').toLowerCase():'')};
+  case'print:gp':return{t:W+String(v.gp).toLowerCase()+' in the '+v.pub+', '+v.cols+' col x '+v.cm+' cm'};
+  case'print:ins':return{t:(q*1000).toLocaleString('en-US')+' inserts in '+v.pub+' ('+String(v.type).replace(/\s*\(per thousand\)/,'').toLowerCase()+')'};
+  case'print:cls':return{t:W+v.lines+'-line classified, '+v.cat};
+  case'digital:item':return{t:q.toLocaleString('en-US')+' x '+v.item+' on '+v.br};
+  case'digital:bundle':return{t:W+v.item};
+  case'digital:web':return{t:/per 1,000/.test(v.item)?(q*1000).toLocaleString('en-US')+' '+v.item.replace(/\s*\(per 1,000\)/,'').replace(/impressions?,?/i,'impressions,'):W+v.item};
+ }
+ return{t:(q>1?nw(q)+' x ':'')+l.desc+(l.det?', '+l.det:'')}}
+function agrModel(){const fx=num($('o-fx').value),blocks={};
+ lines.forEach(l=>{const b=blockOf(l);(blocks[b]=blocks[b]||{name:b,jmd:0,usd:0,items:[]});const a=l.unit*l.qty;if(l.cur==='USD'){if(fx>0)blocks[b].jmd+=a*fx;else blocks[b].usd+=a}else blocks[b].jmd+=a;blocks[b].items.push(Object.assign({free:!(l.unit>0)},entOf(l)))});
+ const list=BORDER.filter(b=>blocks[b]).map(b=>blocks[b]);
+ list.forEach(B=>{const out=[],groups={};B.items.forEach(it=>{if(it.grp){(groups[it.grp]=groups[it.grp]||[]).push(it)}});
+   const done={};B.items.forEach(it=>{if(it.grp){if(done[it.grp])return;done[it.grp]=1;const g=groups[it.grp];if(g.length===1)out.push({t:g[0].t});else out.push({t:g.reduce((s,x)=>s+x.n,0).toLocaleString('en-US')+' x '+it.grp+' as follows:',sub:g.map(x=>x.sub)})}else out.push({t:it.t+(it.free&&!/added value|organic|no charge/i.test(it.t)?' (added value)':'')})});B.out=out});
+ const total=list.reduce((s,b)=>s+b.jmd,0),usd=list.reduce((s,b)=>s+b.usd,0);return{list,total,usd}}
+const L=s=>String(s||'').split('\n').map(x=>x.trim()).filter(Boolean);
+function agrHTML(forWord){agrLoad();const M=agrModel(),A=AG,e=esc,co=A.company||'[PARTNER]',fee=num(A.fee);
+ const names=[];M.list.forEach(b=>{if(b.name==='Print'){const pubs=lines.filter(l=>l.m==='print').map(l=>/children/i.test(l.brand)?"Children's Own":/star/i.test(l.brand)?'The STAR':'The Gleaner');[...new Set(pubs)].forEach(x=>names.push(x))}else if(b.name==='Digital')names.push('our digital platforms');else names.push(SHORT[b.name])});const brandList=names.length>1?names.slice(0,-1).join(', ')+' and '+names[names.length-1]:names[0]||'';
+ let h='';
+ if(!forWord)h+='<div class="lh"><img src="'+document.querySelector('.logo-img').src+'" alt="RJRGLEANER Always On"><div></div></div>';
+ h+='<p>'+e(A.date||longDate())+'</p><p>'+e(A.contact||'[CONTACT NAME]')+'<br>'+e(co)+(L(A.address).length?'<br>'+L(A.address).map(e).join('<br>'):'')+'</p>';
+ const first=(A.dear||A.contact||'').trim();h+='<p>Dear '+e(first||'[CONTACT NAME]')+',</p>';
+ h+='<p class="re">Re: '+e(A.property||'[PROPERTY OR EVENT]')+'</p>';
+ h+='<p>Thank you for your interest in this strategic partnership between the RJRGLEANER Communications Group and '+e(co)+'. We believe this partnership expands commercial opportunities and audience engagement across our platforms. Under the terms of our partnership, we offer advertising and promotional support across our brands: '+e(brandList)+'.</p>';
+ h+='<p>Further to our discussions, please see below the details of the arrangement.</p>';
+ const broadcast=M.list.some(b=>/Television|Radio|FAME/.test(b.name));
+ M.list.forEach((B,i)=>{h+='<p class="bh">'+e(B.name)+': value '+jd(B.jmd)+' + GCT'+(B.usd?' and USD $'+B.usd.toLocaleString('en-US')+' + GCT':'')+'</p><ul>'+B.out.map(o=>'<li>'+e(o.t)+(o.sub?'<ul>'+o.sub.map(x=>'<li>'+e(x)+'</li>').join('')+'</ul>':'')+'</li>').join('')+'</ul>';
+   const lastBroadcast=broadcast&&/Television|Radio|FAME/.test(B.name)&&!(M.list[i+1]&&/Television|Radio|FAME/.test(M.list[i+1].name));
+   if(lastBroadcast)h+='<p class="nb">NB: Commercials or promos for brands or online platforms that compete with those within the RJRGLEANER Communications Group will not be aired.</p>';
+   if(B.name==='Print')h+='<p class="bh">Conditions: Print</p><ul><li>All advertisements (insertion order and artwork) placed under this agreement must be delivered to the Business Development and Marketing team three (3) working days before the first scheduled publication date.</li>'+(A.printto?'<li>Send insertion orders and artwork to '+e(A.printto)+'.</li>':'')+'</ul>'});
+ let tot='Total value of our offer is '+jd(M.total)+' + GCT'+(M.usd?', plus USD $'+M.usd.toLocaleString('en-US')+' + GCT':'')+'.';
+ if(fee>0&&A.type==='sponsor')tot+=' The sponsorship investment is '+jd(fee)+' + GCT.';
+ if(fee>0&&A.type==='contra')tot+=' This is in exchange for goods and services valued at '+jd(fee)+' + GCT, as set out below.';
+ h+='<p class="tot">'+tot+'</p>';
+ if(L(A.req).length)h+='<p>In return, the RJRGLEANER Communications Group requires the following:</p><ul>'+L(A.req).map(x=>'<li>'+e(x)+'</li>').join('')+'</ul>';
+ if(L(A.extra).length)h+='<p>Additionally, you will be entitled to the following:</p><ul>'+L(A.extra).map(x=>'<li>'+e(x)+'</li>').join('')+'</ul>';
+ if(L(A.terms).length)h+='<p class="bh">Terms and Conditions</p><ol class="tc">'+L(A.terms).map(x=>'<li>'+e(x)+'</li>').join('')+'</ol>';
+ h+='<p>Thank you again for choosing the RJRGLEANER Communications Group. We look forward to a successful partnership.</p><div class="keep"><p>If you are in agreement, kindly indicate by signing below.</p><p>Sincerely,</p>';
+ const ours=L(A.ours).map(x=>x.split('|').map(y=>y.trim()));const sigs=ours.map(o=>[o[0],o[1]||'']);sigs.splice(Math.min(1,sigs.length),0,[A.signame||A.contact||'[PARTNER SIGNATORY]',A.sigtitle||co]);
+ if(forWord){h+='<table width="100%" style="margin-top:28pt"><tr>'+sigs.map((s2,i)=>(i&&i%2===0?'</tr><tr>':'')+'<td width="50%" valign="top" style="padding:22pt 18pt 0 0">.................................................<br>'+e(s2[0])+'<br>'+e(s2[1])+'</td>').join('')+'</tr></table>'}
+ else h+='<div class="sig">'+sigs.map(s2=>'<div><div class="ln"></div>'+e(s2[0])+'<br>'+e(s2[1])+'</div>').join('')+'</div>';
+ h+='</div>';const cc=L(A.cc);if(g2('rep'))cc.push(g2('rep'));if(cc.length)h+='<p class="cc">c: '+cc.map(e).join('<br>&nbsp;&nbsp;&nbsp;&nbsp;')+'</p>';
+ return{h,M,fee}}
+const g2=id=>$(id).value.trim();
+function fld(k,label,type,ph){const v=AG[k]==null?'':AG[k];if(type==='ta')return'<label class="f" for="a-'+k+'">'+label+'</label><textarea class="in" id="a-'+k+'" placeholder="'+esc(ph||'')+'" oninput="agrSet(\''+k+'\',this.value)">'+esc(v)+'</textarea>';
+ return'<label class="f" for="a-'+k+'">'+label+'</label><input class="in" id="a-'+k+'" value="'+esc(v)+'" placeholder="'+esc(ph||'')+'" oninput="agrSet(\''+k+'\',this.value)">'}
+function agrForm(){const t=AG.type;
+ $('agr-form').innerHTML='<div class="sec-t">Partner</div>'+fld('company','Company or organisation','',"e.g. The Voice House")+fld('contact','Addressed to','',"e.g. Mrs. Tessanne Chin Crooks")+fld('dear','Salutation (Dear ...)','',"e.g. Mrs. Chin Crooks")+fld('address','Address','ta',"One line each")+
+ '<div class="sec-t">Arrangement</div>'+fld('property','Property or event (Re: line)','',"e.g. Sing Di Chorus, the Voice House Christmas Production")+
+ '<label class="f" for="a-type">Type</label><select class="in" id="a-type" onchange="agrSet(\'type\',this.value,1)"><option value="sponsor"'+(t==='sponsor'?' selected':'')+'>Sponsorship: partner pays a fee</option><option value="contra"'+(t==='contra'?' selected':'')+'>Contra: partner provides goods or services</option><option value="media"'+(t==='media'?' selected':'')+'>Media partnership: no cash</option></select>'+
+ (t==='media'?'':fld('fee',t==='contra'?'Value of goods or services (J$, before GCT)':'Sponsorship investment (J$, before GCT)','',"e.g. 1,500,000"))+fld('date','Letter date','',longDate())+
+ '<div class="sec-t">What we get back</div>'+fld('req','In return, we require (one per line)','ta',"Logo placement, VIP tickets, performances...")+fld('extra','Additional entitlements for the partner (optional, one per line)','ta',"Production, rebroadcast rights...")+
+ '<div class="sec-t">Terms and signatures</div>'+fld('terms','Terms and conditions (one per line)','ta')+fld('printto','Print artwork goes to','',"email")+fld('signame','Partner signatory','',"Defaults to the addressee")+fld('sigtitle','Partner signatory title','',"Defaults to the company")+fld('ours','Our signatories (Name | Title, one per line)','ta')+fld('cc','Copied to (one per line)','ta')+
+ '<p class="hint">The media blocks come from the plan on the page. To change them, close this and edit the plan. The sales representative is added to the copy list.</p>'}
+function agrSet(k,v,re){AG[k]=v;agrSave();if(re)agrForm();agrRender()}
+function agrRender(){const r=agrHTML(false);$('agr-doc').innerHTML=r.h;
+ const st=[['Rate card value',jd(r.M.total)]];if(r.fee>0&&AG.type!=='media'){st.push([AG.type==='contra'?'Contra value':'Sponsorship fee',jd(r.fee)]);st.push(['Value to partner',(r.M.total/r.fee).toFixed(1)+'x'])}
+ $('agr-stat').innerHTML=st.map(x=>'<div>'+x[0]+'<b>'+x[1]+'</b></div>').join('')}
+function openAgr(){if(!lines.length){toast('Add the media package to the plan first');return}agrLoad();
+ if(!AG.company&&g2('client'))AG.company=g2('client');if(!AG.contact&&g2('contact'))AG.contact=g2('contact');if(!AG.property&&g2('campaign'))AG.property=g2('campaign');
+ agrForm();agrRender();$('ov-agr').classList.add('open');$('ov-agr').scrollTop=0}
+function closeAgr(){$('ov-agr').classList.remove('open')}
+function agrPrint(){document.body.classList.add('agr-print');const off=()=>{document.body.classList.remove('agr-print');window.removeEventListener('afterprint',off)};window.addEventListener('afterprint',off);try{window.print()}catch(e){toast('Printing is not available here. Use Download Word.')}setTimeout(off,60000)}
+function agrText(){const d=document.createElement('div');d.innerHTML=agrHTML(true).h;d.querySelectorAll('li').forEach(li=>{li.insertAdjacentText('afterbegin',(li.parentElement.parentElement&&li.parentElement.parentElement.tagName==='LI'?'    o ':'- '))});d.querySelectorAll('li>ul').forEach(x=>x.insertAdjacentText('beforebegin','\n'));d.querySelectorAll('p,li,tr').forEach(x=>x.insertAdjacentText('beforeend','\n'));d.querySelectorAll('td').forEach(x=>x.insertAdjacentText('beforeend','\n\n'));d.querySelectorAll('li>ul>li:last-child').forEach(x=>x.insertAdjacentText('beforeend',''));d.querySelectorAll('br').forEach(x=>x.replaceWith('\n'));return d.textContent.replace(/\n{3,}/g,'\n\n').trim()}
+function agrCopy(){const txt=agrText();try{navigator.clipboard.writeText(txt).then(()=>toast('Agreement copied'),()=>toast('Copy was blocked by the browser'))}catch(e){toast('Copy was blocked by the browser')}}
+function safeName(x){return String(x||'').replace(/[^A-Za-z0-9 ._-]+/g,' ').replace(/\s+/g,' ').trim()}
+async function saveBlob(blob,name){try{const ns=await getDL();if(!ns){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();toast('Download started');return}await ns.save({filename:name,data:blob});toast('Saved '+name)}catch(e){const k=e&&e.code;toast(k==='declined'?'Download cancelled':k==='host_unavailable'?'This app cannot save files. Open the page in a browser to download.':'Download is not available in this view')}}
+function agrWord(){const r=agrHTML(true);r.h=r.h.replace(/<p class="(bh|re|tot)">([\s\S]*?)<\/p>/g,'<p><b>$2</b></p>').replace('<ol class="tc">','<ol type="i">');const doc='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>Partnership Agreement</title><style>body{font-family:Arial,sans-serif;font-size:11pt;line-height:1.4}p{margin:0 0 8pt}ul,ol{margin-top:0;margin-bottom:8pt}.bh,.re,.tot{font-weight:bold}.nb,.cc{font-size:10pt}@page{size:8.5in 11in;margin:1in}</style></head><body>'+r.h+'</body></html>';
+ const name=safeName((AG.company||'Partner')+' '+(AG.property?AG.property.split(/[,.]/)[0]:'')+' Partnership Agreement')+'.doc';
+ saveBlob(new Blob(['\ufeff',doc],{type:'application/msword'}),name)}
 const KEY='rg-media-calc-v1';
 function saveMeta(){save();render()}
 function save(){try{const meta={};['client','contact','campaign','cdate','rep','o-disc','o-fx'].forEach(i=>meta[i]=$(i).value);meta.impact=$('o-impact').checked;meta.gct=$('o-gct').checked;localStorage.setItem(KEY,JSON.stringify({lines,nid,meta}))}catch(e){}}
