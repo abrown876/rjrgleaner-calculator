@@ -156,22 +156,27 @@ label.f{display:block;font-size:11.5px;font-weight:600;color:var(--slate);margin
 .agr-stat{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 .agr-stat div{background:#fff;border:1px solid var(--border);border-radius:10px;padding:7px 11px;font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.12em}
 .agr-stat b{display:block;font-family:'Archivo Black','Archivo',sans-serif;font-size:15px;color:var(--navy);letter-spacing:0;text-transform:none}
-.agr-doc{background:#fff;max-width:8.5in;margin:0 auto;padding:.7in .8in;box-shadow:0 4px 24px rgba(10,47,94,.12);font-family:Arial,Helvetica,sans-serif;font-size:11pt;line-height:1.45;color:#111}
-.agr-doc p{margin:0 0 10px}.agr-doc ul{margin:0 0 10px 22px;padding:0}.agr-doc li{margin:2px 0}.agr-doc ul ul{margin:2px 0 4px 20px;list-style:circle}
-.agr-doc .lh{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:22px}.agr-doc .lh img{height:46px}
-.agr-doc .bh{font-weight:700;margin:14px 0 4px}.agr-doc .re{font-weight:700;margin:12px 0}
-.agr-doc .tot{font-weight:700;margin:14px 0}.agr-doc .nb{font-size:10pt}
-.agr-doc .sig{display:grid;grid-template-columns:1fr 1fr;gap:28px 40px;margin:34px 0 18px}.agr-doc .sig div{font-size:10.5pt}.agr-doc .sig .ln{border-top:1px dotted #333;margin-bottom:6px;width:85%}
-.agr-doc .cc{font-size:10pt;margin-top:16px}
-.agr-doc .keep{break-inside:avoid;page-break-inside:avoid}.agr-doc .bh{break-after:avoid;page-break-after:avoid}.agr-doc li{break-inside:avoid}
-.agr-doc ol.tc{margin:0 0 10px 26px;padding:0;list-style:lower-roman}
+.agr-doc{background:#fff;width:8.5in;max-width:100%;min-height:11in;margin:0 auto;box-shadow:0 4px 24px rgba(10,47,94,.12);font-family:Calibri,Carlito,'Segoe UI',Arial,sans-serif;font-size:11pt;line-height:1.3;color:#111;box-sizing:border-box}
+.agr-doc p{margin:0 0 10pt}.agr-doc p.c{text-align:center}.agr-doc .gap{height:6pt}
+.agr-doc ul{margin:0 0 0 .38in;padding:0;list-style:disc}.agr-doc ul.l1{margin-left:.38in;list-style:'o  '}.agr-doc li{margin:0 0 1pt;break-inside:avoid}
+.agr-doc ol.tc{margin:0 0 0 .4in;padding:0;list-style:lower-roman}
+.agr-doc .keep{break-inside:avoid;page-break-inside:avoid}
+.agr-doc .sig{display:grid;grid-template-columns:1fr 1fr;gap:22pt 30pt;margin:22pt 0 18pt}.agr-doc .sig .ln{border-top:1px dotted #333;width:85%;margin-bottom:4pt}
+.agr-doc .cc{margin-top:10pt}
+@media screen and (max-width:900px){.agr-doc{width:100%;min-height:0;padding:.5in .45in!important;background:#fff!important}}
+#agr-print{display:none}
 @media print{
-body.agr-print .header,body.agr-print .main,body.agr-print #ov-rc,body.agr-print .toast{display:none!important}
-body.agr-print #ov-agr{display:block!important;position:static;background:none;padding:0;overflow:visible}
-body.agr-print .agr-bar,body.agr-print .agr-form,body.agr-print .agr-stat,body.agr-print .ph{display:none!important}
-body.agr-print .agr-wrap{padding:0;max-width:none;border-radius:0}body.agr-print .agr-cols{display:block}body.agr-print .agr-prev{background:none;padding:0}
-body.agr-print .agr-doc{box-shadow:none;padding:0;max-width:none}
+body.agr-print .header,body.agr-print .main,body.agr-print #ov-rc,body.agr-print #ov-agr,body.agr-print .toast{display:none!important}
+body.agr-print #agr-print{display:block}
+body.agr-print{background:#fff}
+body.agr-print #agr-print .pbg{position:fixed;left:0;top:0;width:8.5in;height:11in;background-size:8.5in 11in;background-repeat:no-repeat;z-index:0}
+body.agr-print #agr-print .pp1{position:absolute;left:0;top:0;width:8.5in;height:11in;z-index:1}
+body.agr-print #agr-print .pt{position:relative;z-index:2;width:8.5in;border-collapse:collapse}
+body.agr-print #agr-print .pt td{padding:0;vertical-align:top}
+body.agr-print #agr-print .pdoc{box-shadow:none;width:auto;min-height:0;padding:0;background:none}
 }
+body.agr-print{margin:0}
+
 .ph{display:none}
 @media print{
 @page{size:letter;margin:12mm}
@@ -510,7 +515,7 @@ const AGR_DEF={date:'',company:'',contact:'',address:'',property:'',type:'sponso
  req:'Official media partner, with premium logo placement across all platforms (radio, print, digital and stage)\n',
  extra:'',
  terms:'RJRGLEANER Communications Group controls scheduling, repeats and advertising inventory.\nThe entitlements set out above cannot be modified without the consent of RJRGLEANER Communications Group.\nAll values are at current rate card and exclude General Consumption Tax (GCT) of 15%.\nIf an agreed spot cannot air, RJRGLEANER Communications Group will provide a spot of equal value within the campaign period.\nThe partner will supply broadcast-ready commercials, artwork and logos in time for the agreed schedule.',
- printto:'sandra.clue@gleanerjm.com',
+ printto:'sandra.clue@gleanerjm.com',lh:'',
  ours:'Andrew Brown | Group Head of Marketing & Digital Media\nBeverley Thompson | Chief Commercial Officer, RJRGLEANER Communications Group',
  cc:'Karla Stephens-Hall, Chief Financial Officer\nTara Leevy, Company Secretary, RJRGLEANER Group'};
 let AG=null;
@@ -557,60 +562,108 @@ function agrModel(){const fx=num($('o-fx').value),blocks={};
    const done={};B.items.forEach(it=>{if(it.grp){if(done[it.grp])return;done[it.grp]=1;const g=groups[it.grp];if(g.length===1)out.push({t:g[0].t});else out.push({t:g.reduce((s,x)=>s+x.n,0).toLocaleString('en-US')+' x '+it.grp+' as follows:',sub:g.map(x=>x.sub)})}else out.push({t:it.t+(it.free&&!/added value|organic|no charge/i.test(it.t)?' (added value)':'')})});B.out=out});
  const total=list.reduce((s,b)=>s+b.jmd,0),usd=list.reduce((s,b)=>s+b.usd,0);return{list,total,usd}}
 const L=s=>String(s||'').split('\n').map(x=>x.trim()).filter(Boolean);
-function agrHTML(forWord){agrLoad();const M=agrModel(),A=AG,e=esc,co=A.company||'[PARTNER]',fee=num(A.fee);
- const names=[];M.list.forEach(b=>{if(b.name==='Print'){const pubs=lines.filter(l=>l.m==='print').map(l=>/children/i.test(l.brand)?"Children's Own":/star/i.test(l.brand)?'The STAR':'The Gleaner');[...new Set(pubs)].forEach(x=>names.push(x))}else if(b.name==='Digital')names.push('our digital platforms');else names.push(SHORT[b.name])});const brandList=names.length>1?names.slice(0,-1).join(', ')+' and '+names[names.length-1]:names[0]||'';
- let h='';
- if(!forWord)h+='<div class="lh"><img src="'+document.querySelector('.logo-img').src+'" alt="RJRGLEANER Always On"><div></div></div>';
- h+='<p>'+e(A.date||longDate())+'</p><p>'+e(A.contact||'[CONTACT NAME]')+'<br>'+e(co)+(L(A.address).length?'<br>'+L(A.address).map(e).join('<br>'):'')+'</p>';
- const first=(A.dear||A.contact||'').trim();h+='<p>Dear '+e(first||'[CONTACT NAME]')+',</p>';
- h+='<p class="re">Re: '+e(A.property||'[PROPERTY OR EVENT]')+'</p>';
- h+='<p>Thank you for your interest in this strategic partnership between the RJRGLEANER Communications Group and '+e(co)+'. We believe this partnership expands commercial opportunities and audience engagement across our platforms. Under the terms of our partnership, we offer advertising and promotional support across our brands: '+e(brandList)+'.</p>';
- h+='<p>Further to our discussions, please see below the details of the arrangement.</p>';
- const broadcast=M.list.some(b=>/Television|Radio|FAME/.test(b.name));
- M.list.forEach((B,i)=>{h+='<p class="bh">'+e(B.name)+': value '+jd(B.jmd)+' + GCT'+(B.usd?' and USD $'+B.usd.toLocaleString('en-US')+' + GCT':'')+'</p><ul>'+B.out.map(o=>'<li>'+e(o.t)+(o.sub?'<ul>'+o.sub.map(x=>'<li>'+e(x)+'</li>').join('')+'</ul>':'')+'</li>').join('')+'</ul>';
-   const lastBroadcast=broadcast&&/Television|Radio|FAME/.test(B.name)&&!(M.list[i+1]&&/Television|Radio|FAME/.test(M.list[i+1].name));
-   if(lastBroadcast)h+='<p class="nb">NB: Commercials or promos for brands or online platforms that compete with those within the RJRGLEANER Communications Group will not be aired.</p>';
-   if(B.name==='Print')h+='<p class="bh">Conditions: Print</p><ul><li>All advertisements (insertion order and artwork) placed under this agreement must be delivered to the Business Development and Marketing team three (3) working days before the first scheduled publication date.</li>'+(A.printto?'<li>Send insertion orders and artwork to '+e(A.printto)+'.</li>':'')+'</ul>'});
+const LH={tvj:{name:'Television Jamaica Limited letterhead',p1:'letterhead/tvj-1.jpg',p2:'letterhead/tvj-2.jpg',m:{t:.75,r:.85,b:1.2,l:2.05},first:.3,strip:'#82c487',sw:1.81},
+ group:{name:'RJRGLEANER Communications Group letterhead',p1:'letterhead/group-1.jpg',p2:'letterhead/group-2.jpg',m:{t:.85,r:1,b:1.45,l:1},first:.7,strip:'',sw:0}};
+function lhKey(){return AG.lh||(lines.some(l=>l.m==='tv')?'tvj':'group')}
+/* the letter as structured blocks: rendered to HTML, Word and text */
+function agrBlocks(){agrLoad();const M=agrModel(),A=AG,co=A.company||'[PARTNER]',fee=num(A.fee),B=[];
+ const P=(r,o)=>B.push(Object.assign({k:'p',r:typeof r==='string'?[[r]]:r},o||{}));
+ const names=[];M.list.forEach(b=>{if(b.name==='Print'){const pubs=lines.filter(l=>l.m==='print').map(l=>/children/i.test(l.brand)?"Children's Own":/star/i.test(l.brand)?'The STAR':'The Gleaner');[...new Set(pubs)].forEach(x=>names.push(x))}else if(b.name==='Digital')names.push('our digital platforms');else names.push(SHORT[b.name])});
+ const brandList=names.length>1?names.slice(0,-1).join(', ')+' and '+names[names.length-1]:names[0]||'';
+ P(A.date||longDate(),{after:14});
+ B.push({k:'addr',lines:[A.contact||'[CONTACT NAME]',co].concat(L(A.address))});
+ P('Dear '+((A.dear||A.contact||'').trim()||'[CONTACT NAME]')+',');
+ P([['Re: “'+(A.property||'[PROPERTY OR EVENT]')+'”',1]],{center:1});
+ P('Thank you for your interest in this strategic partnership with the RJRGLEANER Communications Group and '+co+'. We believe this partnership expands commercial opportunities and audience engagement across our platforms. Under the terms of our partnership, we offer advertising and promotional support across our brands: '+brandList+'.');
+ P('Further to our discussions, please see below the details of the arrangement.');
+ const isB=n=>/Television|Radio|FAME/.test(n);
+ M.list.forEach((b,i)=>{P([[b.name+' –',1],[' Value '+jd(b.jmd)+' + GCT'+(b.usd?' and USD $'+b.usd.toLocaleString('en-US')+' + GCT':'')]],{after:4,keep:1});
+   b.out.forEach(o=>{B.push({k:'li',lvl:0,r:[[o.t,o.sub?1:0]]});(o.sub||[]).forEach(x=>B.push({k:'li',lvl:1,r:[[x]]}))});B.push({k:'gap'});
+   if(isB(b.name)&&!(M.list[i+1]&&isB(M.list[i+1].name)))P([['NB: Commercials or promos for brands or online platforms that compete with those within the RJRGLEANER Communications Group will not be aired.',1]]);
+   if(b.name==='Print'){P([['Conditions – Print',1]],{after:4,keep:1});B.push({k:'li',lvl:0,r:[['All advertisements (insertion order and artwork) placed under this agreement must be delivered to the Business Development & Marketing team three (3) working days prior to the first scheduled publication date.']]});if(A.printto)B.push({k:'li',lvl:0,r:[['Send insertion order and artwork to '],[A.printto,1]]});B.push({k:'gap'})}});
  let tot='Total value of our offer is '+jd(M.total)+' + GCT'+(M.usd?', plus USD $'+M.usd.toLocaleString('en-US')+' + GCT':'')+'.';
  if(fee>0&&A.type==='sponsor')tot+=' The sponsorship investment is '+jd(fee)+' + GCT.';
  if(fee>0&&A.type==='contra')tot+=' This is in exchange for goods and services valued at '+jd(fee)+' + GCT, as set out below.';
- h+='<p class="tot">'+tot+'</p>';
- if(L(A.req).length)h+='<p>In return, the RJRGLEANER Communications Group requires the following:</p><ul>'+L(A.req).map(x=>'<li>'+e(x)+'</li>').join('')+'</ul>';
- if(L(A.extra).length)h+='<p>Additionally, you will be entitled to the following:</p><ul>'+L(A.extra).map(x=>'<li>'+e(x)+'</li>').join('')+'</ul>';
- if(L(A.terms).length)h+='<p class="bh">Terms and Conditions</p><ol class="tc">'+L(A.terms).map(x=>'<li>'+e(x)+'</li>').join('')+'</ol>';
- h+='<p>Thank you again for choosing the RJRGLEANER Communications Group. We look forward to a successful partnership.</p><div class="keep"><p>If you are in agreement, kindly indicate by signing below.</p><p>Sincerely,</p>';
+ P([[tot,1]]);
+ if(L(A.req).length){P([['In return, the RJRGLEANER Communications Group requires the following:',1]],{after:4,keep:1});L(A.req).forEach(x=>B.push({k:'li',lvl:0,r:[[x]]}));B.push({k:'gap'})}
+ if(L(A.extra).length){P([['Additionally, you will be entitled to the following:',1]],{after:4,keep:1});L(A.extra).forEach(x=>B.push({k:'li',lvl:0,r:[[x]]}));B.push({k:'gap'})}
+ if(L(A.terms).length){P([['Terms and Conditions',1]],{after:4,keep:1});L(A.terms).forEach(x=>B.push({k:'ol',r:[[x]]}));B.push({k:'gap'})}
+ P('Thank you again for choosing the RJRGLEANER Communications Group. We look forward to a successful partnership.');
  const ours=L(A.ours).map(x=>x.split('|').map(y=>y.trim()));const sigs=ours.map(o=>[o[0],o[1]||'']);sigs.splice(Math.min(1,sigs.length),0,[A.signame||A.contact||'[PARTNER SIGNATORY]',A.sigtitle||co]);
- if(forWord){h+='<table width="100%" style="margin-top:28pt"><tr>'+sigs.map((s2,i)=>(i&&i%2===0?'</tr><tr>':'')+'<td width="50%" valign="top" style="padding:22pt 18pt 0 0">.................................................<br>'+e(s2[0])+'<br>'+e(s2[1])+'</td>').join('')+'</tr></table>'}
- else h+='<div class="sig">'+sigs.map(s2=>'<div><div class="ln"></div>'+e(s2[0])+'<br>'+e(s2[1])+'</div>').join('')+'</div>';
- h+='</div>';const cc=L(A.cc);if(g2('rep'))cc.push(g2('rep'));if(cc.length)h+='<p class="cc">c: '+cc.map(e).join('<br>&nbsp;&nbsp;&nbsp;&nbsp;')+'</p>';
- return{h,M,fee}}
+ B.push({k:'close',sigs});
+ const cc=L(A.cc);if(g2('rep'))cc.push(g2('rep'));if(cc.length)B.push({k:'cc',items:cc});
+ return{B,M,fee}}
+function runsHTML(r){return r.map(x=>x[1]?'<b>'+esc(x[0])+'</b>':esc(x[0])).join('')}
+function blocksHTML(B){let h='',inUl=0,inOl=0,lvl=-1;const closeAll=()=>{while(lvl>=0){h+='</ul>';lvl--}if(inOl){h+='</ol>';inOl=0}};
+ B.forEach(b=>{if(b.k==='li'){if(inOl){h+='</ol>';inOl=0}while(lvl<b.lvl){h+='<ul class="l'+(lvl+1)+'">';lvl++}while(lvl>b.lvl){h+='</ul>';lvl--}h+='<li>'+runsHTML(b.r)+'</li>';return}
+   if(b.k==='ol'){while(lvl>=0){h+='</ul>';lvl--}if(!inOl){h+='<ol class="tc">';inOl=1}h+='<li>'+runsHTML(b.r)+'</li>';return}
+   closeAll();
+   if(b.k==='gap'){h+='<div class="gap"></div>';return}
+   if(b.k==='p'){h+='<p'+(b.center?' class="c"':'')+(b.keep?' style="break-after:avoid"':'')+'>'+runsHTML(b.r)+'</p>';return}
+   if(b.k==='addr'){h+='<p>'+b.lines.map(esc).join('<br>')+'</p>';return}
+   if(b.k==='close'){h+='<div class="keep"><p>If you are in agreement, kindly indicate by signing below.</p><p>Sincerely,</p><div class="sig">'+b.sigs.map(s2=>'<div><div class="ln"></div>'+esc(s2[0])+'<br><b>'+esc(s2[1])+'</b></div>').join('')+'</div></div>';return}
+   if(b.k==='cc'){h+='<p class="cc"><b>C:</b> '+b.items.map(esc).join('<br>')+'</p>';return}});
+ closeAll();return h}
+function agrRender(){const r=agrBlocks(),k=lhKey(),T=LH[k];const d=$('agr-doc');
+ d.style.background='url('+T.p1+') top left/100% auto no-repeat'+(T.strip?', linear-gradient(90deg,'+T.strip+' 0,'+T.strip+' '+(T.sw/8.5*100)+'%,#fff '+(T.sw/8.5*100)+'%)':', #fff');
+ d.style.padding=(T.m.t+T.first)+'in '+T.m.r+'in '+T.m.b+'in '+T.m.l+'in';
+ d.innerHTML=blocksHTML(r.B);
+ const st=[['Rate card value',jd(r.M.total)]];if(r.fee>0&&AG.type!=='media'){st.push([AG.type==='contra'?'Contra value':'Sponsorship fee',jd(r.fee)]);st.push(['Value to partner',(r.M.total/r.fee).toFixed(1)+'x'])}
+ $('agr-stat').innerHTML=st.map(x=>'<div>'+x[0]+'<b>'+x[1]+'</b></div>').join('')+'<p class="hint" style="margin:4px 0 0;width:100%">Preview of page one. Page breaks and the letterhead footer on every page appear in the PDF and Word file.</p>'}
+function agrPrint(){let ps=$('agr-pagestyle');if(!ps){ps=document.createElement('style');ps.id='agr-pagestyle';document.head.appendChild(ps)}ps.textContent='@page{size:letter;margin:0}';const r=agrBlocks(),T=LH[lhKey()];let pr=$('agr-print');if(!pr){pr=document.createElement('div');pr.id='agr-print';document.body.appendChild(pr)}
+ pr.innerHTML='<div class="pbg" style="background-image:url('+T.p2+')"></div><img class="pp1" src="'+T.p1+'" alt=""><table class="pt"><thead><tr><td style="height:'+T.m.t+'in"></td></tr></thead><tfoot><tr><td style="height:'+T.m.b+'in"></td></tr></tfoot><tbody><tr><td style="padding:0 '+T.m.r+'in 0 '+T.m.l+'in"><div class="agr-doc pdoc"><div style="height:'+T.first+'in"></div>'+blocksHTML(r.B)+'</div></td></tr></tbody></table>';
+ document.body.classList.add('agr-print');const off=()=>{document.body.classList.remove('agr-print');ps.textContent='';window.removeEventListener('afterprint',off)};window.addEventListener('afterprint',off);
+ const imgs=[...pr.querySelectorAll('img')];Promise.all(imgs.map(i=>i.complete?1:new Promise(res=>{i.onload=i.onerror=res}))).then(()=>{try{window.print()}catch(e){toast('Printing is not available here. Use Download Word.')}setTimeout(off,60000)})}
+function agrText(){const r=agrBlocks();let o='';const rt=x=>x.r.map(y=>y[0]).join('');
+ r.B.forEach(b=>{if(b.k==='p')o+=rt(b)+'\n\n';else if(b.k==='addr')o+=b.lines.join('\n')+'\n\n';else if(b.k==='li')o+=(b.lvl?'    o ':'- ')+rt(b)+'\n';else if(b.k==='ol')o+='- '+rt(b)+'\n';else if(b.k==='gap')o+='\n';
+  else if(b.k==='close')o+='If you are in agreement, kindly indicate by signing below.\n\nSincerely,\n\n'+b.sigs.map(s2=>'................................\n'+s2[0]+'\n'+s2[1]).join('\n\n')+'\n\n';else if(b.k==='cc')o+='C: '+b.items.join('\n   ')+'\n'});
+ return o.replace(/\n{3,}/g,'\n\n').trim()}
+function agrCopy(){const txt=agrText();try{navigator.clipboard.writeText(txt).then(()=>toast('Agreement copied'),()=>toast('Copy was blocked by the browser'))}catch(e){toast('Copy was blocked by the browser')}}
+function safeName(x){return String(x||'').replace(/[^A-Za-z0-9 ._-]+/g,' ').replace(/\s+/g,' ').trim()}
+async function saveBlob(blob,name){try{const ns=await getDL();if(!ns){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),100);toast('Download started');return}await ns.save({filename:name,data:blob});toast('Saved '+name)}catch(e){const k=e&&e.code;toast(k==='declined'?'Download cancelled':k==='host_unavailable'?'This app cannot save files. Open the page in a browser to download.':'Download is not available in this view')}}
+let docxP=null;function loadDocx(){if(window.docx)return Promise.resolve(window.docx);if(!docxP)docxP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='docx.min.js';s.onload=()=>res(window.docx);s.onerror=()=>{docxP=null;rej(new Error('lib'))};document.head.appendChild(s)});return docxP}
+async function agrWord(){toast('Preparing Word file');
+ try{const D=await loadDocx(),r=agrBlocks(),T=LH[lhKey()];
+  const buf=async u=>new Uint8Array(await (await fetch(u)).arrayBuffer());const [b1,b2]=await Promise.all([buf(T.p1),buf(T.p2)]);
+  const IN=1440,F='Calibri',SZ=22;
+  const bg=data=>new D.Paragraph({children:[new D.ImageRun({type:'jpg',data,transformation:{width:816,height:1056},floating:{horizontalPosition:{relative:D.HorizontalPositionRelativeFrom.PAGE,offset:0},verticalPosition:{relative:D.VerticalPositionRelativeFrom.PAGE,offset:0},behindDocument:true,allowOverlap:true,wrap:{type:D.TextWrappingType.NONE}}})]});
+  const runs=rr=>rr.map(x=>new D.TextRun({text:x[0],bold:!!x[1],font:F,size:SZ}));
+  const kids=[new D.Paragraph({spacing:{before:Math.round(T.first*IN),after:0},children:[]})];
+  r.B.forEach(b=>{
+   if(b.k==='p')kids.push(new D.Paragraph({alignment:b.center?D.AlignmentType.CENTER:D.AlignmentType.LEFT,keepNext:!!b.keep,spacing:{after:b.after!=null?b.after*20:200},children:runs(b.r)}));
+   else if(b.k==='addr')b.lines.forEach((t,i)=>kids.push(new D.Paragraph({spacing:{after:i===b.lines.length-1?200:0},children:runs([[t]])})));
+   else if(b.k==='li')kids.push(new D.Paragraph({numbering:{reference:'bul',level:b.lvl},spacing:{after:20},children:runs(b.r)}));
+   else if(b.k==='ol')kids.push(new D.Paragraph({numbering:{reference:'rom',level:0},spacing:{after:20},children:runs(b.r)}));
+   else if(b.k==='gap')kids.push(new D.Paragraph({spacing:{after:80},children:[]}));
+   else if(b.k==='close'){kids.push(new D.Paragraph({keepNext:true,spacing:{after:200},children:runs([['If you are in agreement, kindly indicate by signing below.']])}));kids.push(new D.Paragraph({keepNext:true,spacing:{after:300},children:runs([['Sincerely,']])}));
+     const none={style:D.BorderStyle.NONE,size:0,color:'FFFFFF'},nb={top:none,bottom:none,left:none,right:none,insideHorizontal:none,insideVertical:none};
+     const rows=[];for(let i=0;i<b.sigs.length;i+=2){rows.push(new D.TableRow({cantSplit:true,children:[0,1].map(j=>{const s2=b.sigs[i+j];return new D.TableCell({borders:nb,width:{size:50,type:D.WidthType.PERCENTAGE},children:s2?[new D.Paragraph({spacing:{before:360},children:runs([['……………………………………']])}),new D.Paragraph({children:runs([[s2[0]]])}),new D.Paragraph({spacing:{after:120},children:runs([[s2[1],1]])})]:[new D.Paragraph({children:[]})]})})}))}
+     kids.push(new D.Table({borders:nb,width:{size:100,type:D.WidthType.PERCENTAGE},rows}));kids.push(new D.Paragraph({spacing:{after:200},children:[]}))}
+   else if(b.k==='cc')b.items.forEach((t,i)=>kids.push(new D.Paragraph({indent:i?{left:360}:undefined,children:i?runs([[t]]):[new D.TextRun({text:'C: ',bold:true,font:F,size:SZ}),new D.TextRun({text:t,font:F,size:SZ})]})))});
+  const doc=new D.Document({creator:'RJRGLEANER Communications Group',title:'Partnership Agreement',styles:{default:{document:{run:{font:F,size:SZ}}}},
+   numbering:{config:[{reference:'bul',levels:[{level:0,format:D.LevelFormat.BULLET,text:'•',alignment:D.AlignmentType.LEFT,style:{paragraph:{indent:{left:540,hanging:270}}}},{level:1,format:D.LevelFormat.BULLET,text:'o',alignment:D.AlignmentType.LEFT,style:{paragraph:{indent:{left:1080,hanging:270}}}}]},
+    {reference:'rom',levels:[{level:0,format:D.LevelFormat.LOWER_ROMAN,text:'%1.',alignment:D.AlignmentType.RIGHT,style:{paragraph:{indent:{left:540,hanging:360}}}}]}]},
+   sections:[{properties:{titlePage:true,page:{size:{width:12240,height:15840},margin:{top:Math.round(T.m.t*IN),right:Math.round(T.m.r*IN),bottom:Math.round(T.m.b*IN),left:Math.round(T.m.l*IN),header:0,footer:0}}},
+    headers:{first:new D.Header({children:[bg(b1)]}),default:new D.Header({children:[bg(b2)]})},children:kids}]});
+  const blob=await D.Packer.toBlob(doc);
+  const name=safeName((AG.company||'Partner')+' '+(AG.property?AG.property.split(/[,.]/)[0]:'')+' Partnership Agreement')+'.docx';
+  saveBlob(blob,name)}catch(e){console.log(e);toast('Could not build the Word file here. Use Print / save PDF.')}}
 const g2=id=>$(id).value.trim();
 function fld(k,label,type,ph){const v=AG[k]==null?'':AG[k];if(type==='ta')return'<label class="f" for="a-'+k+'">'+label+'</label><textarea class="in" id="a-'+k+'" placeholder="'+esc(ph||'')+'" oninput="agrSet(\''+k+'\',this.value)">'+esc(v)+'</textarea>';
  return'<label class="f" for="a-'+k+'">'+label+'</label><input class="in" id="a-'+k+'" value="'+esc(v)+'" placeholder="'+esc(ph||'')+'" oninput="agrSet(\''+k+'\',this.value)">'}
 function agrForm(){const t=AG.type;
  $('agr-form').innerHTML='<div class="sec-t">Partner</div>'+fld('company','Company or organisation','',"e.g. The Voice House")+fld('contact','Addressed to','',"e.g. Mrs. Tessanne Chin Crooks")+fld('dear','Salutation (Dear ...)','',"e.g. Mrs. Chin Crooks")+fld('address','Address','ta',"One line each")+
- '<div class="sec-t">Arrangement</div>'+fld('property','Property or event (Re: line)','',"e.g. Sing Di Chorus, the Voice House Christmas Production")+
+ '<div class="sec-t">Arrangement</div>'+'<label class="f" for="a-lh">Letterhead</label><select class="in" id="a-lh" onchange="agrSet(\'lh\',this.value,1)">'+Object.keys(LH).map(k=>'<option value="'+k+'"'+(k===lhKey()?' selected':'')+'>'+LH[k].name+'</option>').join('')+'</select>'+fld('property','Property or event (Re: line)','',"e.g. Sing Di Chorus, the Voice House Christmas Production")+
  '<label class="f" for="a-type">Type</label><select class="in" id="a-type" onchange="agrSet(\'type\',this.value,1)"><option value="sponsor"'+(t==='sponsor'?' selected':'')+'>Sponsorship: partner pays a fee</option><option value="contra"'+(t==='contra'?' selected':'')+'>Contra: partner provides goods or services</option><option value="media"'+(t==='media'?' selected':'')+'>Media partnership: no cash</option></select>'+
  (t==='media'?'':fld('fee',t==='contra'?'Value of goods or services (J$, before GCT)':'Sponsorship investment (J$, before GCT)','',"e.g. 1,500,000"))+fld('date','Letter date','',longDate())+
  '<div class="sec-t">What we get back</div>'+fld('req','In return, we require (one per line)','ta',"Logo placement, VIP tickets, performances...")+fld('extra','Additional entitlements for the partner (optional, one per line)','ta',"Production, rebroadcast rights...")+
  '<div class="sec-t">Terms and signatures</div>'+fld('terms','Terms and conditions (one per line)','ta')+fld('printto','Print artwork goes to','',"email")+fld('signame','Partner signatory','',"Defaults to the addressee")+fld('sigtitle','Partner signatory title','',"Defaults to the company")+fld('ours','Our signatories (Name | Title, one per line)','ta')+fld('cc','Copied to (one per line)','ta')+
  '<p class="hint">The media blocks come from the plan on the page. To change them, close this and edit the plan. The sales representative is added to the copy list.</p>'}
 function agrSet(k,v,re){AG[k]=v;agrSave();if(re)agrForm();agrRender()}
-function agrRender(){const r=agrHTML(false);$('agr-doc').innerHTML=r.h;
- const st=[['Rate card value',jd(r.M.total)]];if(r.fee>0&&AG.type!=='media'){st.push([AG.type==='contra'?'Contra value':'Sponsorship fee',jd(r.fee)]);st.push(['Value to partner',(r.M.total/r.fee).toFixed(1)+'x'])}
- $('agr-stat').innerHTML=st.map(x=>'<div>'+x[0]+'<b>'+x[1]+'</b></div>').join('')}
 function openAgr(){if(!lines.length){toast('Add the media package to the plan first');return}agrLoad();
  if(!AG.company&&g2('client'))AG.company=g2('client');if(!AG.contact&&g2('contact'))AG.contact=g2('contact');if(!AG.property&&g2('campaign'))AG.property=g2('campaign');
  agrForm();agrRender();$('ov-agr').classList.add('open');$('ov-agr').scrollTop=0}
 function closeAgr(){$('ov-agr').classList.remove('open')}
-function agrPrint(){document.body.classList.add('agr-print');const off=()=>{document.body.classList.remove('agr-print');window.removeEventListener('afterprint',off)};window.addEventListener('afterprint',off);try{window.print()}catch(e){toast('Printing is not available here. Use Download Word.')}setTimeout(off,60000)}
-function agrText(){const d=document.createElement('div');d.innerHTML=agrHTML(true).h;d.querySelectorAll('li').forEach(li=>{li.insertAdjacentText('afterbegin',(li.parentElement.parentElement&&li.parentElement.parentElement.tagName==='LI'?'    o ':'- '))});d.querySelectorAll('li>ul').forEach(x=>x.insertAdjacentText('beforebegin','\n'));d.querySelectorAll('p,li,tr').forEach(x=>x.insertAdjacentText('beforeend','\n'));d.querySelectorAll('td').forEach(x=>x.insertAdjacentText('beforeend','\n\n'));d.querySelectorAll('li>ul>li:last-child').forEach(x=>x.insertAdjacentText('beforeend',''));d.querySelectorAll('br').forEach(x=>x.replaceWith('\n'));return d.textContent.replace(/\n{3,}/g,'\n\n').trim()}
-function agrCopy(){const txt=agrText();try{navigator.clipboard.writeText(txt).then(()=>toast('Agreement copied'),()=>toast('Copy was blocked by the browser'))}catch(e){toast('Copy was blocked by the browser')}}
-function safeName(x){return String(x||'').replace(/[^A-Za-z0-9 ._-]+/g,' ').replace(/\s+/g,' ').trim()}
-async function saveBlob(blob,name){try{const ns=await getDL();if(!ns){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();toast('Download started');return}await ns.save({filename:name,data:blob});toast('Saved '+name)}catch(e){const k=e&&e.code;toast(k==='declined'?'Download cancelled':k==='host_unavailable'?'This app cannot save files. Open the page in a browser to download.':'Download is not available in this view')}}
-function agrWord(){const r=agrHTML(true);r.h=r.h.replace(/<p class="(bh|re|tot)">([\s\S]*?)<\/p>/g,'<p><b>$2</b></p>').replace('<ol class="tc">','<ol type="i">');const doc='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>Partnership Agreement</title><style>body{font-family:Arial,sans-serif;font-size:11pt;line-height:1.4}p{margin:0 0 8pt}ul,ol{margin-top:0;margin-bottom:8pt}.bh,.re,.tot{font-weight:bold}.nb,.cc{font-size:10pt}@page{size:8.5in 11in;margin:1in}</style></head><body>'+r.h+'</body></html>';
- const name=safeName((AG.company||'Partner')+' '+(AG.property?AG.property.split(/[,.]/)[0]:'')+' Partnership Agreement')+'.doc';
- saveBlob(new Blob(['\ufeff',doc],{type:'application/msword'}),name)}
 const KEY='rg-media-calc-v1';
 function saveMeta(){save();render()}
 function save(){try{const meta={};['client','contact','campaign','cdate','rep','o-disc','o-fx'].forEach(i=>meta[i]=$(i).value);meta.impact=$('o-impact').checked;meta.gct=$('o-gct').checked;localStorage.setItem(KEY,JSON.stringify({lines,nid,meta}))}catch(e){}}
