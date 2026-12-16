@@ -177,6 +177,20 @@ body.agr-print #agr-print .pdoc{box-shadow:none;width:auto;min-height:0;padding:
 }
 body.agr-print{margin:0}
 
+.spon{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:12px 14px;margin-bottom:14px}
+.spon-h{display:flex;flex-direction:column;gap:2px;margin-bottom:8px}
+.spon-in{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:600px){.spon-in{grid-template-columns:1fr}}
+.sb{margin-top:12px}.sb-track{height:14px;border-radius:8px;background:#eef2f7;overflow:hidden;position:relative}
+.sb-fill{height:100%;border-radius:8px;background:linear-gradient(90deg,#0a3e78,#1b9ad6);transition:width .3s}
+.sb-fill.done{background:linear-gradient(90deg,#1d7a4d,#3fae6e)}.sb-fill.over{background:linear-gradient(90deg,#ec7a1c,#f6c81c)}
+.sb-row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:8px;font-size:12.5px;color:var(--slate)}
+.sb-row b{font-family:'Archivo Black','Archivo',sans-serif;color:var(--navy);font-weight:400}
+.sb-k{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+@media(max-width:600px){.sb-k{grid-template-columns:1fr 1fr}}
+.sb-k div{background:#f4f7fb;border-radius:9px;padding:7px 10px;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.14em;color:var(--muted)}
+.sb-k b{display:block;font-family:'Archivo Black','Archivo',sans-serif;font-size:15px;color:var(--navy);letter-spacing:0;text-transform:none;font-weight:400}
+.sb-k .g b{color:var(--green)}.sb-k .o b{color:#b9560a}
 .ph{display:none}
 @media print{
 @page{size:letter;margin:12mm}
@@ -234,6 +248,12 @@ body{font-size:12px}.total{padding:14px 18px;border-radius:14px;margin-bottom:10
       <div class="total-l" id="t-label">Estimated total investment (JMD)</div>
       <div class="total-v" id="t-grand"></div>
       <div class="total-s" id="t-sub">Indicative estimate · not a confirmed quotation</div>
+    </div>
+    <div class="spon" id="spon">
+      <div class="spon-h"><span class="sec-t" style="margin:0">Sponsorship target</span><span class="hint" style="margin:0">Optional. Enter what the sponsor pays and the value you want to give, then build the package.</span></div>
+      <div class="spon-in"><div><label class="f" for="s-cash">Sponsor pays (J$, before GCT)</label><input class="in" id="s-cash" inputmode="decimal" placeholder="e.g. 650,000" oninput="saveMeta()"></div>
+      <div><label class="f" for="s-target">Value to give (J$, rate card)</label><input class="in" id="s-target" inputmode="decimal" placeholder="e.g. 2,000,000" oninput="saveMeta()"></div></div>
+      <div id="spon-bar"></div>
     </div>
     <div class="chips" id="chips"></div>
     <div class="opts">
@@ -458,8 +478,19 @@ function render(){const t=totals(),gct=$('o-gct').checked;
   if(t.extra)s+='<div class="sum-r g"><span>Additional discount ('+t.dp+'%), subject to approval</span><span>-'+money(t.extra)+'</span></div>';
   s+='<div class="sum-r b"><span>Net before GCT</span><span>'+money(Math.round(t.net))+'</span></div>';
   if(gct)s+='<div class="sum-r"><span>GCT (15%)</span><span>'+money(Math.round(t.gct))+'</span></div><div class="sum-r b"><span>Total including GCT</span><span>'+money(Math.round(t.grand))+'</span></div>';
-  $('sum').innerHTML=s;const ub=$('undo-btn');if(ub){ub.textContent='Undo remove'+(undoStack.length?' ('+undoStack.length+')':'');ub.disabled=!undoStack.length;ub.style.opacity=undoStack.length?1:.45}}
+  $('sum').innerHTML=s;sponBar(t);const ub=$('undo-btn');if(ub){ub.textContent='Undo remove'+(undoStack.length?' ('+undoStack.length+')':'');ub.disabled=!undoStack.length;ub.style.opacity=undoStack.length?1:.45}}
 
+
+function sponBar(t){const cash=num($('s-cash').value),tg=num($('s-target').value),el=$('spon-bar');if(!el)return;
+ if(!(tg>0)&&!(cash>0)){el.innerHTML='';return}
+ const built=t.sub,j=n=>money(Math.round(n));let h='';
+ if(tg>0){const pct=Math.min(built/tg*100,100),left=tg-built,cls=built>tg*1.02?'over':built>=tg*0.98?'done':'';
+  h+='<div class="sb"><div class="sb-track"><div class="sb-fill '+cls+'" style="width:'+pct.toFixed(1)+'%"></div></div><div class="sb-row"><span><b>'+j(built)+'</b> built of '+j(tg)+' ('+Math.round(built/tg*100)+'%)</span><span>'+(left>0?'<b>'+j(left)+'</b> still to add':built>tg*1.02?'Over target by <b>'+j(-left)+'</b>':'<b>On target</b>')+'</span></div></div>'}
+ const k=[];k.push(['Built at rate card',j(built),'']);if(tg>0)k.push([tg-built>0?'Still to add':'Over target',j(Math.abs(tg-built)),tg-built>0?'':(built>tg*1.02?'o':'g')]);
+ if(cash>0){k.push(['Sponsor pays',j(cash),'']);k.push(['Value for money',(built/cash).toFixed(1)+'x'+(tg>0?' (target '+(tg/cash).toFixed(1)+'x)':''),''])}
+ h+='<div class="sb-k">'+k.map(x=>'<div class="'+x[2]+'">'+x[0]+'<b>'+x[1]+'</b></div>').join('')+'</div>';
+ if(t.impact||t.extra)h+='<p class="hint">Rate card value is before the Impact and additional discounts, which apply to media buys, not to a sponsorship value.</p>';
+ el.innerHTML=h}
 /* ================= actions ================= */
 function today(){return new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}
 function estText(){const t=totals(),g=id=>$(id).value.trim();let o='RJRGLEANER MEDIA ESTIMATE (internal, not an official quotation)\n';
@@ -468,13 +499,14 @@ function estText(){const t=totals(),g=id=>$(id).value.trim();let o='RJRGLEANER M
   o+='\nSubtotal: '+money(Math.round(t.sub))+'\n';if(t.usd>0)o+='USD items: '+money(t.usd,'USD')+(t.fx>0?' (converted at '+t.fx+')':' (not in total)')+'\n';
   if(t.impact)o+='Impact Discount (15%): -'+money(t.impact)+'\n';if(t.extra)o+='Additional discount ('+t.dp+'%), subject to approval: -'+money(t.extra)+'\n';
   o+='Net before GCT: '+money(Math.round(t.net))+'\n';if($('o-gct').checked)o+='GCT (15%): '+money(Math.round(t.gct))+'\nTotal including GCT: '+money(Math.round(t.grand))+'\n';
+  {const c=num($('s-cash').value),tg=num($('s-target').value);if(c>0||tg>0)o+='\nSPONSORSHIP\n'+(c>0?'Sponsor pays: '+money(c)+' + GCT\n':'')+(tg>0?'Value target: '+money(tg)+'\n':'')+'Value built at rate card: '+money(Math.round(t.sub))+(c>0?' ('+(t.sub/c).toFixed(1)+'x the sponsor investment)':'')+'\n'}
   return o+'\nAll pricing is subject to an official contract, final confirmation, availability and approval.'}
 function copyEst(){if(!lines.length){toast('Nothing to copy yet');return}const txt=estText();const fb=()=>{const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();toast(ok?'Estimate copied':'Copy was blocked by the browser')};
   try{navigator.clipboard.writeText(txt).then(()=>toast('Estimate copied'),fb)}catch(e){fb()}}
 function fillPH(){const g=id=>$(id).value.trim(),rows=[['Client',g('client')],['Contact',g('contact')],['Campaign',g('campaign')],['Dates',g('cdate')],['Prepared by',g('rep')],['Date',today()]].filter(r=>r[1]);$('ph').innerHTML='<div class="ph-top"><img src="'+document.querySelector('.logo-img').src+'" alt="RJRGLEANER Always On"><div><div class="ph-t">Media Calculator</div><div class="ph-s">Estimate · TV · Radio · Print · Digital</div></div></div><div class="ph-g">'+rows.map(r=>'<div><span>'+esc(r[0])+'</span>'+esc(r[1])+'</div>').join('')+'</div>'}
 window.addEventListener('beforeprint',fillPH);
 function doPrint(){fillPH();try{window.print()}catch(e){toast('Printing is not available here. Use Copy estimate.')}}
-function resetAll(){if(lines.length)snap();const had=lines.length;lines=[];['client','contact','campaign','cdate','rep','o-disc','o-fx'].forEach(i=>$(i).value='');$('o-impact').checked=true;$('o-gct').checked=true;save();render();if(had)toast('Plan cleared',1)}
+function resetAll(){if(lines.length)snap();const had=lines.length;lines=[];['client','contact','campaign','cdate','rep','o-disc','o-fx','s-cash','s-target'].forEach(i=>$(i).value='');$('o-impact').checked=true;$('o-gct').checked=true;save();render();if(had)toast('Plan cleared',1)}
 let tt;function toast(m,u){const e=$('toast');e.textContent=m.length>70?m.slice(0,67)+'...':m;if(u){const b=document.createElement('button');b.type='button';b.className='undo-b';b.textContent='Undo';b.onclick=undo;e.appendChild(b)}e.style.display='flex';clearTimeout(tt);tt=setTimeout(()=>e.style.display='none',u?8000:2200)}
 /* ================= rate card library ================= */
 const CARDS=[
@@ -566,7 +598,7 @@ const LH={tvj:{name:'Television Jamaica Limited letterhead',p1:'letterhead/tvj-1
  group:{name:'RJRGLEANER Communications Group letterhead',p1:'letterhead/group-1.jpg',p2:'letterhead/group-2.jpg',m:{t:.85,r:1,b:1.45,l:1},first:.7,strip:'',sw:0}};
 function lhKey(){return AG.lh||(lines.some(l=>l.m==='tv')?'tvj':'group')}
 /* the letter as structured blocks: rendered to HTML, Word and text */
-function agrBlocks(){agrLoad();const M=agrModel(),A=AG,co=A.company||'[PARTNER]',fee=num(A.fee),B=[];
+function agrBlocks(){agrLoad();const M=agrModel(),A=AG,co=A.company||'[PARTNER]',fee=num(A.fee)||(A.type==='sponsor'?num($('s-cash').value):0),B=[];
  const P=(r,o)=>B.push(Object.assign({k:'p',r:typeof r==='string'?[[r]]:r},o||{}));
  const names=[];M.list.forEach(b=>{if(b.name==='Print'){const pubs=lines.filter(l=>l.m==='print').map(l=>/children/i.test(l.brand)?"Children's Own":/star/i.test(l.brand)?'The STAR':'The Gleaner');[...new Set(pubs)].forEach(x=>names.push(x))}else if(b.name==='Digital')names.push('our digital platforms');else names.push(SHORT[b.name])});
  const brandList=names.length>1?names.slice(0,-1).join(', ')+' and '+names[names.length-1]:names[0]||'';
@@ -666,8 +698,8 @@ function openAgr(){if(!lines.length){toast('Add the media package to the plan fi
 function closeAgr(){$('ov-agr').classList.remove('open')}
 const KEY='rg-media-calc-v1';
 function saveMeta(){save();render()}
-function save(){try{const meta={};['client','contact','campaign','cdate','rep','o-disc','o-fx'].forEach(i=>meta[i]=$(i).value);meta.impact=$('o-impact').checked;meta.gct=$('o-gct').checked;localStorage.setItem(KEY,JSON.stringify({lines,nid,meta}))}catch(e){}}
-function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(!d)return;lines=(d.lines||[]).filter(l=>l&&MEDIA[l.m]);nid=d.nid||lines.length+1;const m=d.meta||{};['client','contact','campaign','cdate','rep','o-disc','o-fx'].forEach(i=>{if(m[i])$(i).value=m[i]});if(m.impact===false)$('o-impact').checked=false;if(m.gct===false)$('o-gct').checked=false}catch(e){}}
+function save(){try{const meta={};['client','contact','campaign','cdate','rep','o-disc','o-fx','s-cash','s-target'].forEach(i=>meta[i]=$(i).value);meta.impact=$('o-impact').checked;meta.gct=$('o-gct').checked;localStorage.setItem(KEY,JSON.stringify({lines,nid,meta}))}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(!d)return;lines=(d.lines||[]).filter(l=>l&&MEDIA[l.m]);nid=d.nid||lines.length+1;const m=d.meta||{};['client','contact','campaign','cdate','rep','o-disc','o-fx','s-cash','s-target'].forEach(i=>{if(m[i])$(i).value=m[i]});if(m.impact===false)$('o-impact').checked=false;if(m.gct===false)$('o-gct').checked=false}catch(e){}}
 load();renderTabs();renderForm();render();
 </script>
 </body>
