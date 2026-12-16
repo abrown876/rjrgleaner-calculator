@@ -266,9 +266,9 @@ body{font-size:12px}.total{padding:14px 18px;border-radius:14px;margin-bottom:10
       <div class="total-s" id="t-sub">Indicative estimate · not a confirmed quotation</div>
     </div>
     <div class="spon" id="spon">
-      <div class="spon-h"><span class="sec-t" style="margin:0">Sponsorship target</span><span class="hint" style="margin:0">Pick a tier, or enter a custom amount. Then build the package to the value target.</span></div>
-      <div class="tiers" id="spon-tiers"></div><input type="hidden" id="s-tier"><div class="spon-in"><div><label class="f" for="s-cash">Sponsor pays (J$, before GCT)</label><input class="in" id="s-cash" inputmode="decimal" placeholder="e.g. 650,000" oninput="saveMeta()"></div>
-      <div><label class="f" for="s-target">Value to give (J$, rate card)</label><input class="in" id="s-target" inputmode="decimal" placeholder="e.g. 2,000,000" oninput="saveMeta()"></div></div>
+      <div class="spon-h"><span class="sec-t" style="margin:0">Sponsorship target</span><span class="hint" style="margin:0">Enter what the sponsor pays. The tier and value target follow from the amount. Then build the package to the target.</span></div>
+      <div class="tiers" id="spon-tiers"></div><input type="hidden" id="s-tier"><input type="hidden" id="s-tauto" value="1"><div class="spon-in"><div><label class="f" for="s-cash">Sponsor pays (J$, before GCT)</label><input class="in" id="s-cash" inputmode="decimal" placeholder="e.g. 450,000" oninput="cashIn()"></div>
+      <div><label class="f" for="s-target">Value to give (J$, rate card)</label><input class="in" id="s-target" inputmode="decimal" placeholder="Fills in from the tier" oninput="$('s-tauto').value='0';saveMeta()"></div></div>
       <div class="rx" id="spon-rx"></div><div id="spon-bar"></div>
     </div>
     <div class="chips" id="chips"></div>
@@ -373,7 +373,10 @@ const BUNDLE={'Social Bundle 1: 1 IG post, 1 FB post':32550,'Social Bundle 2: 1 
 
 const IMPACT=.15, GCT=.15;
 /* sponsorship tiers: cash the sponsor pays and the value multiple we give at rate card */
-const TIERS=[{id:'bronze',name:'Bronze',cash:250000,x:2},{id:'silver',name:'Silver',cash:500000,x:2.5},{id:'gold',name:'Gold',cash:1000000,x:3}];
+const TIERS=[{id:'bronze',name:'Bronze',min:200000,max:300000,typ:250000,x:1.5,focus:'Radio and digital. No prime TV'},
+ {id:'silver',name:'Silver',min:300000,max:600000,typ:500000,x:2.5,focus:'Radio, digital, daytime TV and print'},
+ {id:'gold',name:'Gold',min:600000,max:1200000,typ:1000000,x:3.5,focus:'Full mix, including prime TV and interviews'}];
+const CUSTOM={id:'custom',name:'Custom',min:1200000,x:3.5,focus:'Built to the brief'};
 
 /* ================= products ================= */
 const K=o=>Object.keys(o).map(k=>[k,k]);
@@ -482,7 +485,7 @@ function totals(){const fx=num($('o-fx').value),t={by:{},usdBy:{},jmd:0,usd:0,fx
 function render(){const t=totals(),gct=$('o-gct').checked,cash=num($('s-cash').value),spon=cash>0;document.body.classList.toggle('spon-mode',spon);
   $('t-label').textContent=(spon?'Sponsorship investment (JMD)':'Estimated total investment (JMD)')+(gct?', including GCT':', before GCT');
   $('t-grand').innerHTML='<span class="cur">JMD</span> '+Math.round(spon?cash*(gct?1+GCT:1):t.grand).toLocaleString('en-US');
-  let sub='Indicative estimate · not a confirmed quotation';if(t.usd>0&&!(t.fx>0))sub=money(t.usd,'USD')+' of USD items not included. Enter the exchange rate to add them.';if(spon){const ct=curTier();sub=(ct&&ct.id!=='custom'?ct.name+' sponsorship · ':'')+(t.sub>0?'Delivers '+money(Math.round(t.sub))+' in rate card value · '+(t.sub/cash).toFixed(1)+'x the investment':'Add the package to show the value delivered')};$('t-sub').textContent=sub;
+  let sub='Indicative estimate · not a confirmed quotation';if(t.usd>0&&!(t.fx>0))sub=money(t.usd,'USD')+' of USD items not included. Enter the exchange rate to add them.';if(spon){const ct=curTier();sub=(ct&&ct.id!=='below'?ct.name+' sponsorship · ':'')+(t.sub>0?'Delivers '+money(Math.round(t.sub))+' in rate card value · '+(t.sub/cash).toFixed(1)+'x the investment':'Add the package to show the value delivered')};$('t-sub').textContent=sub;
   $('chips').innerHTML=ORDER.map(m=>'<div class="chip'+(t.by[m]?' has':'')+'" data-m="'+m+'"><div class="chip-l">'+MEDIA[m].label+'</div><div class="chip-v">'+(t.by[m]?money(Math.round(t.by[m])):'JMD 0')+'</div></div>').join('');
   let h='';ORDER.forEach(m=>{const ls=lines.filter(l=>l.m===m);if(!ls.length)return;
     h+='<div class="card" data-m="'+m+'"><div class="card-h"><span class="m"><span class="mtag"></span>'+MEDIA[m].label+'</span><span>'+money(Math.round(t.by[m]))+'</span></div>';
@@ -505,18 +508,23 @@ function render(){const t=totals(),gct=$('o-gct').checked,cash=num($('s-cash').v
 
 
 const kfmt=n=>n>=1e6?'J$'+(n/1e6).toString().replace(/\.0$/,'')+'M':'J$'+Math.round(n/1e3)+'K';
-function curTier(){const id=$('s-tier').value;if(id==='custom')return{id:'custom',name:'Custom'};const T=TIERS.find(x=>x.id===id);if(T&&num($('s-cash').value)===T.cash)return T;return num($('s-cash').value)>0?{id:'custom',name:'Custom'}:null}
-function setTier(id){if(id==='custom'){$('s-tier').value='custom';if(!num($('s-cash').value))$('s-cash').focus()}else{const T=TIERS.find(x=>x.id===id);$('s-tier').value=id;$('s-cash').value=T.cash.toLocaleString('en-US');$('s-target').value=Math.round(T.cash*T.x).toLocaleString('en-US')}saveMeta()}
+function tierOf(c){if(!(c>0))return null;if(c<TIERS[0].min)return{id:'below',name:'Below Bronze',x:0};const T=TIERS.find(t=>c>=t.min&&(c<t.max||(t.id==='gold'&&c<=t.max)));return T||CUSTOM}
+function curTier(){return tierOf(num($('s-cash').value))}
+function autoTarget(){const c=num($('s-cash').value),T=tierOf(c);if($('s-tauto').value!=='0'){$('s-target').value=T&&T.x?Math.round(c*T.x).toLocaleString('en-US'):''}}
+function cashIn(){autoTarget();saveMeta()}
+function setTier(id){const T=id==='custom'?CUSTOM:TIERS.find(x=>x.id===id);const c=id==='custom'?(num($('s-cash').value)>CUSTOM.min?num($('s-cash').value):1500000):T.typ;$('s-cash').value=c.toLocaleString('en-US');$('s-tauto').value='1';autoTarget();saveMeta();if(id==='custom')$('s-cash').focus()}
+const rng=T=>T.id==='custom'?'Above '+kfmt(T.min):kfmt(T.min)+' to '+kfmt(T.max).replace('J$','');
 function renderTiers(){const el=$('spon-tiers');if(!el)return;const ct=curTier();
- el.innerHTML=TIERS.map(T=>'<button type="button" class="tier'+(ct&&ct.id===T.id?' on':'')+'" onclick="setTier(\''+T.id+'\')"><div class="tn">'+T.name+'</div><div class="tc">'+kfmt(T.cash)+'</div><div class="tv">'+kfmt(T.cash*T.x)+' value · '+T.x+'x</div></button>').join('')+
- '<button type="button" class="tier'+(ct&&ct.id==='custom'?' on':'')+'" onclick="setTier(\'custom\')"><div class="tn">Custom</div><div class="tc">Your amount</div><div class="tv">Set cash and value</div></button>'}
-function setRatio(r){const c=num($('s-cash').value);if(!(c>0)){toast('Enter what the sponsor pays first');return}$('s-target').value=Math.round(c*r).toLocaleString('en-US');saveMeta()}
+ el.innerHTML=TIERS.concat([CUSTOM]).map(T=>'<button type="button" class="tier'+(ct&&ct.id===T.id?' on':'')+'" onclick="setTier(\''+T.id+'\')" title="'+esc(T.focus)+'"><div class="tn">'+T.name+'</div><div class="tc">'+rng(T)+'</div><div class="tv">'+(T.id==='custom'?T.x+'x or more':T.x+'x value')+'</div></button>').join('')}
+function setRatio(r){const c=num($('s-cash').value);if(!(c>0)){toast('Enter what the sponsor pays first');return}$('s-target').value=Math.round(c*r).toLocaleString('en-US');$('s-tauto').value='0';saveMeta()}
 function sponBar(t){renderTiers();const cash=num($('s-cash').value),tg=num($('s-target').value),el=$('spon-bar');if(!el)return;
- const rx=$('spon-rx');if(rx)rx.innerHTML=cash>0?'Set value to '+[2,2.5,3,4].map(r=>'<button type="button" class="'+(tg>0&&Math.abs(tg-cash*r)<1?'on':'')+'" onclick="setRatio('+r+')">'+r+'x</button>').join('')+' the investment':'';
+ const rx=$('spon-rx');if(rx)rx.innerHTML=cash>0?'Set value to '+[1.5,2,2.5,3,3.5,4].map(r=>'<button type="button" class="'+(tg>0&&Math.abs(tg-cash*r)<1?'on':'')+'" onclick="setRatio('+r+')">'+r+'x</button>').join('')+' the investment':'';
  if(!(tg>0)&&!(cash>0)){el.innerHTML='';return}
  const built=t.sub,j=n=>money(Math.round(n));let h='';
  if(tg>0){const pct=Math.min(built/tg*100,100),left=tg-built,cls=built>tg*1.02?'over':built>=tg*0.98?'done':'';
   h+='<div class="sb"><div class="sb-track"><div class="sb-fill '+cls+'" style="width:'+pct.toFixed(1)+'%"></div></div><div class="sb-row"><span><b>'+j(built)+'</b> built of '+j(tg)+' ('+Math.round(built/tg*100)+'%)</span><span>'+(left>0?'<b>'+j(left)+'</b> still to add':built>tg*1.02?'Over target by <b>'+j(-left)+'</b>':'<b>On target</b>')+'</span></div></div>'}
+ const ct=curTier();if(ct){if(ct.id==='below')h='<p class="hint" style="color:#b9560a">Below the J$200K Bronze minimum. Price this as a regular media buy, or move it up to Bronze.</p>'+h;
+   else{const std=Math.round(cash*ct.x),low=tg>0&&tg<std-1;h='<p class="hint" style="margin-top:8px"><b>'+ct.name+' tier</b> · '+rng(ct)+' · standard value '+ct.x+'x'+(ct.id==='custom'?' or more':'')+' ('+j(std)+') · '+esc(ct.focus)+(low?' · <span style="color:#b9560a">target is below the '+ct.name+' standard</span>':'')+'</p>'+h}}
  const k=[];k.push(['Built at rate card',j(built),'']);if(tg>0)k.push([tg-built>0?'Still to add':'Over target',j(Math.abs(tg-built)),tg-built>0?'':(built>tg*1.02?'o':'g')]);
  if(cash>0){k.push(['Sponsor pays',j(cash),'']);k.push(['Value for money',(built/cash).toFixed(1)+'x'+(tg>0?' (target '+(tg/cash).toFixed(1)+'x)':''),''])}
  h+='<div class="sb-k">'+k.map(x=>'<div class="'+x[2]+'">'+x[0]+'<b>'+x[1]+'</b></div>').join('')+'</div>';
@@ -532,14 +540,14 @@ function estText(){const t=totals(),g=id=>$(id).value.trim();let o=(num($('s-cas
   o+='\n'+(num($('s-cash').value)>0?'Media value at rate card: ':'Subtotal: ')+money(Math.round(t.sub))+'\n';if(t.usd>0)o+='USD items: '+money(t.usd,'USD')+(t.fx>0?' (converted at '+t.fx+')':' (not in total)')+'\n';
   const cashE=num($('s-cash').value);if(!cashE){if(t.impact)o+='Impact Discount (15%): -'+money(t.impact)+'\n';if(t.extra)o+='Additional discount ('+t.dp+'%), subject to approval: -'+money(t.extra)+'\n';
   o+='Net before GCT: '+money(Math.round(t.net))+'\n';if($('o-gct').checked)o+='GCT (15%): '+money(Math.round(t.gct))+'\nTotal including GCT: '+money(Math.round(t.grand))+'\n'}
-  {const c=num($('s-cash').value),tg=num($('s-target').value);if(c>0||tg>0){o+='\nSPONSORSHIP'+((ct=>ct&&ct.id!=='custom'?': '+ct.name.toUpperCase()+' TIER':'')(curTier()))+'\n'+(c>0?'Sponsor investment: '+money(c)+' + GCT'+($('o-gct').checked?' (total payable '+money(Math.round(c*(1+GCT)))+')':'')+'\n':'')+(tg>0?'Value target: '+money(tg)+'\n':'')+'Value delivered at rate card: '+money(Math.round(t.sub))+(c>0?' ('+(t.sub/c).toFixed(1)+'x the investment)':'')+'\n';const mx=ORDER.filter(m=>t.by[m]>0).map(m=>MEDIA[m].label+' '+Math.round(t.by[m]/t.sub*100)+'%');if(mx.length)o+='Value mix: '+mx.join(', ')+'\n'}}
+  {const c=num($('s-cash').value),tg=num($('s-target').value);if(c>0||tg>0){o+='\nSPONSORSHIP'+((ct=>ct&&ct.id!=='below'?': '+ct.name.toUpperCase()+' TIER':'')(curTier()))+'\n'+(c>0?'Sponsor investment: '+money(c)+' + GCT'+($('o-gct').checked?' (total payable '+money(Math.round(c*(1+GCT)))+')':'')+'\n':'')+(tg>0?'Value target: '+money(tg)+'\n':'')+'Value delivered at rate card: '+money(Math.round(t.sub))+(c>0?' ('+(t.sub/c).toFixed(1)+'x the investment)':'')+'\n';const mx=ORDER.filter(m=>t.by[m]>0).map(m=>MEDIA[m].label+' '+Math.round(t.by[m]/t.sub*100)+'%');if(mx.length)o+='Value mix: '+mx.join(', ')+'\n'}}
   return o+'\nAll pricing is subject to an official contract, final confirmation, availability and approval.'}
 function copyEst(){if(!lines.length){toast('Nothing to copy yet');return}const txt=estText();const fb=()=>{const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();toast(ok?'Estimate copied':'Copy was blocked by the browser')};
   try{navigator.clipboard.writeText(txt).then(()=>toast('Estimate copied'),fb)}catch(e){fb()}}
 function fillPH(){const g=id=>$(id).value.trim(),rows=[['Client',g('client')],['Contact',g('contact')],['Campaign',g('campaign')],['Dates',g('cdate')],['Prepared by',g('rep')],['Date',today()]].filter(r=>r[1]);$('ph').innerHTML='<div class="ph-top"><img src="'+document.querySelector('.logo-img').src+'" alt="RJRGLEANER Always On"><div><div class="ph-t">Media Calculator</div><div class="ph-s">Estimate · TV · Radio · Print · Digital</div></div></div><div class="ph-g">'+rows.map(r=>'<div><span>'+esc(r[0])+'</span>'+esc(r[1])+'</div>').join('')+'</div>'}
 window.addEventListener('beforeprint',fillPH);
 function doPrint(){fillPH();try{window.print()}catch(e){toast('Printing is not available here. Use Copy estimate.')}}
-function resetAll(){if(lines.length)snap();const had=lines.length;lines=[];['client','contact','campaign','cdate','rep','o-disc','o-fx','s-cash','s-target','s-tier'].forEach(i=>$(i).value='');$('o-impact').checked=true;$('o-gct').checked=true;save();render();if(had)toast('Plan cleared',1)}
+function resetAll(){if(lines.length)snap();const had=lines.length;lines=[];['client','contact','campaign','cdate','rep','o-disc','o-fx','s-cash','s-target','s-tier','s-tauto'].forEach(i=>$(i).value='');$('o-impact').checked=true;$('o-gct').checked=true;save();render();if(had)toast('Plan cleared',1)}
 let tt;function toast(m,u){const e=$('toast');e.textContent=m.length>70?m.slice(0,67)+'...':m;if(u){const b=document.createElement('button');b.type='button';b.className='undo-b';b.textContent='Undo';b.onclick=undo;e.appendChild(b)}e.style.display='flex';clearTimeout(tt);tt=setTimeout(()=>e.style.display='none',u?8000:2200)}
 /* ================= rate card library ================= */
 const CARDS=[
@@ -647,7 +655,7 @@ function agrBlocks(){agrLoad();const M=agrModel(),A=AG,co=A.company||'[PARTNER]'
    if(isB(b.name)&&!(M.list[i+1]&&isB(M.list[i+1].name)))P([['NB: Commercials or promos for brands or online platforms that compete with those within the RJRGLEANER Communications Group will not be aired.',1]]);
    if(b.name==='Print'){P([['Conditions – Print',1]],{after:4,keep:1});B.push({k:'li',lvl:0,r:[['All advertisements (insertion order and artwork) placed under this agreement must be delivered to the Business Development & Marketing team three (3) working days prior to the first scheduled publication date.']]});if(A.printto)B.push({k:'li',lvl:0,r:[['Send insertion order and artwork to '],[A.printto,1]]});B.push({k:'gap'})}});
  let tot='Total value of our offer is '+jd(M.total)+' + GCT'+(M.usd?', plus USD $'+M.usd.toLocaleString('en-US')+' + GCT':'')+'.';
- if(fee>0&&A.type==='sponsor'){const ct=curTier();tot+=' The '+(ct&&ct.id!=='custom'&&num($('s-cash').value)===fee?ct.name+' ':'')+'sponsorship investment is '+jd(fee)+' + GCT.'}
+ if(fee>0&&A.type==='sponsor'){const ct=curTier();tot+=' The '+(ct&&ct.id!=='below'&&ct.id!=='custom'&&num($('s-cash').value)===fee?ct.name+' ':'')+'sponsorship investment is '+jd(fee)+' + GCT.'}
  if(fee>0&&A.type==='contra')tot+=' This is in exchange for goods and services valued at '+jd(fee)+' + GCT, as set out below.';
  P([[tot,1]]);
  if(L(A.req).length){P([['In return, the RJRGLEANER Communications Group requires the following:',1]],{after:4,keep:1});L(A.req).forEach(x=>B.push({k:'li',lvl:0,r:[[x]]}));B.push({k:'gap'})}
@@ -731,8 +739,8 @@ function openAgr(){if(!lines.length){toast('Add the media package to the plan fi
 function closeAgr(){$('ov-agr').classList.remove('open')}
 const KEY='rg-media-calc-v1';
 function saveMeta(){save();render()}
-function save(){try{const meta={};['client','contact','campaign','cdate','rep','o-disc','o-fx','s-cash','s-target','s-tier'].forEach(i=>meta[i]=$(i).value);meta.impact=$('o-impact').checked;meta.gct=$('o-gct').checked;localStorage.setItem(KEY,JSON.stringify({lines,nid,meta}))}catch(e){}}
-function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(!d)return;lines=(d.lines||[]).filter(l=>l&&MEDIA[l.m]);nid=d.nid||lines.length+1;const m=d.meta||{};['client','contact','campaign','cdate','rep','o-disc','o-fx','s-cash','s-target','s-tier'].forEach(i=>{if(m[i])$(i).value=m[i]});if(m.impact===false)$('o-impact').checked=false;if(m.gct===false)$('o-gct').checked=false}catch(e){}}
+function save(){try{const meta={};['client','contact','campaign','cdate','rep','o-disc','o-fx','s-cash','s-target','s-tier','s-tauto'].forEach(i=>meta[i]=$(i).value);meta.impact=$('o-impact').checked;meta.gct=$('o-gct').checked;localStorage.setItem(KEY,JSON.stringify({lines,nid,meta}))}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(!d)return;lines=(d.lines||[]).filter(l=>l&&MEDIA[l.m]);nid=d.nid||lines.length+1;const m=d.meta||{};['client','contact','campaign','cdate','rep','o-disc','o-fx','s-cash','s-target','s-tier','s-tauto'].forEach(i=>{if(m[i])$(i).value=m[i]});if(m.impact===false)$('o-impact').checked=false;if(m.gct===false)$('o-gct').checked=false}catch(e){}}
 load();renderTabs();renderForm();render();
 </script>
 </body>
