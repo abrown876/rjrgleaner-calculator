@@ -177,7 +177,8 @@ body.agr-print #agr-print .pdoc{box-shadow:none;width:auto;min-height:0;padding:
 }
 body.agr-print{margin:0}
 
-.tiers{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+.tiers{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.spon-l{background:#fff}
 @media(max-width:600px){.tiers{grid-template-columns:1fr 1fr}}
 .tier{border:1px solid var(--border);background:#fff;border-radius:12px;padding:9px 10px;text-align:left;cursor:pointer;font-family:inherit}
 .tier:hover{border-color:var(--navy)}
@@ -252,6 +253,17 @@ body{font-size:12px}.total{padding:14px 18px;border-radius:14px;margin-bottom:10
       <div class="builder" id="builder"></div>
     </div>
     <div class="sec">
+      <div class="sec-t">Sponsorship</div>
+      <div class="builder spon-l">
+        <p class="hint" style="margin:0 0 10px">Optional. Once the plan is built, enter what the sponsor pays. The tier and value target follow from the amount, and the result shows on the right.</p>
+        <div class="tiers" id="spon-tiers"></div><input type="hidden" id="s-tier"><input type="hidden" id="s-tauto" value="1">
+        <div class="spon-in"><div><label class="f" for="s-cash">Sponsor pays (J$, before GCT)</label><input class="in" id="s-cash" inputmode="decimal" placeholder="e.g. 450,000" oninput="cashIn()"></div>
+        <div><label class="f" for="s-target">Value to give (J$, rate card)</label><input class="in" id="s-target" inputmode="decimal" placeholder="Fills in from the tier" oninput="$('s-tauto').value='0';saveMeta()"></div></div>
+        <div class="rx" id="spon-rx"></div>
+        <div id="spon-tierline"></div>
+      </div>
+    </div>
+    <div class="sec">
       <div class="sec-t">Custom line item</div>
       <div class="builder" id="c-box" data-m="tv">
         <div class="fgrid">
@@ -270,11 +282,9 @@ body{font-size:12px}.total{padding:14px 18px;border-radius:14px;margin-bottom:10
       <div class="total-v" id="t-grand"></div>
       <div class="total-s" id="t-sub">Indicative estimate · not a confirmed quotation</div>
     </div>
-    <div class="spon" id="spon">
-      <div class="spon-h"><span class="sec-t" style="margin:0">Sponsorship target</span><span class="hint" style="margin:0">Enter what the sponsor pays. The tier and value target follow from the amount. Then build the package to the target.</span></div>
-      <div class="tiers" id="spon-tiers"></div><input type="hidden" id="s-tier"><input type="hidden" id="s-tauto" value="1"><div class="spon-in"><div><label class="f" for="s-cash">Sponsor pays (J$, before GCT)</label><input class="in" id="s-cash" inputmode="decimal" placeholder="e.g. 450,000" oninput="cashIn()"></div>
-      <div><label class="f" for="s-target">Value to give (J$, rate card)</label><input class="in" id="s-target" inputmode="decimal" placeholder="Fills in from the tier" oninput="$('s-tauto').value='0';saveMeta()"></div></div>
-      <div class="rx" id="spon-rx"></div><div id="spon-bar"></div>
+    <div class="spon" id="spon" style="display:none">
+      <div class="spon-h"><span class="sec-t" style="margin:0">Sponsorship</span></div>
+      <div id="spon-bar"></div>
     </div>
     <div class="chips" id="chips"></div>
     <div class="opts">
@@ -552,12 +562,13 @@ function renderTiers(){const el=$('spon-tiers');if(!el)return;const ct=curTier()
 function setRatio(r){const c=num($('s-cash').value);if(!(c>0)){toast('Enter what the sponsor pays first');return}$('s-target').value=Math.round(c*r).toLocaleString('en-US');$('s-tauto').value='0';saveMeta()}
 function sponBar(t){renderTiers();const cash=num($('s-cash').value),tg=num($('s-target').value),el=$('spon-bar');if(!el)return;
  const rx=$('spon-rx');if(rx)rx.innerHTML=cash>0?'Set value to '+[1.5,2,2.5,3,3.5,4].map(r=>'<button type="button" class="'+(tg>0&&Math.abs(tg-cash*r)<1?'on':'')+'" onclick="setRatio('+r+')">'+r+'x</button>').join('')+' the investment':'';
- if(!(tg>0)&&!(cash>0)){el.innerHTML='';return}
+ const card=$('spon'),tl=$('spon-tierline');if(!(tg>0)&&!(cash>0)){el.innerHTML='';if(card)card.style.display='none';if(tl)tl.innerHTML='';return}if(card)card.style.display='';
  const built=t.sub,j=n=>money(Math.round(n));let h='';
  if(tg>0){const pct=Math.min(built/tg*100,100),left=tg-built,cls=built>tg*1.02?'over':built>=tg*0.98?'done':'';
   h+='<div class="sb"><div class="sb-track"><div class="sb-fill '+cls+'" style="width:'+pct.toFixed(1)+'%"></div></div><div class="sb-row"><span><b>'+j(built)+'</b> built of '+j(tg)+' ('+Math.round(built/tg*100)+'%)</span><span>'+(left>0?'<b>'+j(left)+'</b> still to add':built>tg*1.02?'Over target by <b>'+j(-left)+'</b>':'<b>On target</b>')+'</span></div></div>'}
- const ct=curTier();if(ct){if(ct.id==='below')h='<p class="hint" style="color:#b9560a">Below the J$200K Bronze minimum. Price this as a regular media buy, or move it up to Bronze.</p>'+h;
-   else{const std=Math.round(cash*ct.x),low=tg>0&&tg<std-1;h='<p class="hint" style="margin-top:8px"><b>'+ct.name+' tier</b> · '+rng(ct)+' · standard value '+ct.x+'x'+(ct.id==='custom'?' or more':'')+' ('+j(std)+') · '+esc(ct.focus)+(low?' · <span style="color:#b9560a">target is below the '+ct.name+' standard</span>':'')+'</p>'+h}}
+ const ct=curTier();let th='';if(ct){if(ct.id==='below')th='<p class="hint" style="color:#b9560a">Below the J$200K Bronze minimum. Price this as a regular media buy, or move it up to Bronze.</p>';
+   else{const std=Math.round(cash*ct.x),low=tg>0&&tg<std-1;th='<p class="hint" style="margin-top:8px"><b>'+ct.name+' tier</b> · '+rng(ct)+' · standard value '+ct.x+'x'+(ct.id==='custom'?' or more':'')+' ('+j(std)+') · '+esc(ct.focus)+(low?' · <span style="color:#b9560a">target is below the '+ct.name+' standard</span>':'')+'</p>'}}if(tl)tl.innerHTML=th;
+ if(ct&&ct.id!=='below')h='<p class="hint" style="margin:0"><b>'+ct.name+' tier</b> · '+rng(ct)+'</p>'+h;
  const k=[];k.push(['Built at rate card',j(built),'']);if(tg>0)k.push([tg-built>0?'Still to add':'Over target',j(Math.abs(tg-built)),tg-built>0?'':(built>tg*1.02?'o':'g')]);
  if(cash>0){k.push(['Sponsor pays',j(cash),'']);k.push(['Value for money',(built/cash).toFixed(1)+'x'+(tg>0?' (target '+(tg/cash).toFixed(1)+'x)':''),''])}
  h+='<div class="sb-k">'+k.map(x=>'<div class="'+x[2]+'">'+x[0]+'<b>'+x[1]+'</b></div>').join('')+'</div>';
